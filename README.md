@@ -34,7 +34,7 @@ This is the IoT and integrations track of the [ACAP tutorials](https://github.co
 | AXIS OS | 12.10 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. |
 | Cameras | Any Axis camera. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`) |
-| Tested on | AXIS P3288-LV (ARTPEC-9) with AXIS OS 12.11, with Mosquitto 2.1 and Home Assistant 2026.11. |
+| Tested on | AXIS P3288-LV (ARTPEC-9) with AXIS OS 12.11, and AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode; with Mosquitto 2.1 and Home Assistant 2026.11. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman, which also run the broker and Home Assistant |
 
 ## Installation
