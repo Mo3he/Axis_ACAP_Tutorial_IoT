@@ -1,0 +1,306 @@
+// IoT 5: a REST API and a live dashboard, served through the camera.
+//
+// Like Foundations lesson 4, the app runs a small HTTP server on
+// 127.0.0.1:2305, which only the camera's reverse proxy can reach, after the
+// user has logged in. The camera forwards /local/iot_api/api/... to it.
+//
+//   GET api/readings   the readings now, as JSON
+//   GET api/settings   {"interval": 2}
+//   PUT api/settings   {"interval": 5}: change IntervalSeconds
+//   GET api/events     a stream that never ends: Server-Sent Events, one
+//                      "data: {readings}" message every IntervalSeconds
+//
+// html/index.html is a dashboard that shows the stream live.
+
+#include <axsdk/axparameter.h>
+#include <gio/gio.h>
+#include <glib-unix.h>
+#include <glib.h>
+#include <jansson.h>
+#include <stdlib.h>
+#include <string.h>
+#include <syslog.h>
+
+#define APP_NAME "iot_api"
+#define PORT 2305
+#define MAX_REQUEST 8192
+
+typedef struct {
+    AXParameter* params;
+    GList* streams;  // the open api/events connections
+    int interval;
+    guint timer;
+    gint apply_pending;
+} App;
+
+static App app;
+
+// --- Readings (lesson 1) ----------------------------------------------------
+
+static gchar* read_file(const char* path) {
+    gchar* text = NULL;
+    return g_file_get_contents(path, &text, NULL, NULL) ? text : NULL;
+}
+
+static double read_temperature(void) {
+    g_autofree gchar* text = read_file("/sys/class/thermal/thermal_zone0/temp");
+    return text ? atoi(text) / 1000.0 : 0;
+}
+
+static double read_cpu_load(void) {
+    g_autofree gchar* text = read_file("/proc/loadavg");
+    return text ? g_ascii_strtod(text, NULL) : 0;
+}
+
+static int read_memory(void) {
+    g_autofree gchar* text = read_file("/proc/meminfo");
+    const char* total      = text ? strstr(text, "MemTotal:") : NULL;
+    const char* available  = text ? strstr(text, "MemAvailable:") : NULL;
+    if (!total || !available) {
+        return 0;
+    }
+    double t = g_ascii_strtod(total + strlen("MemTotal:"), NULL);
+    double a = g_ascii_strtod(available + strlen("MemAvailable:"), NULL);
+    return (int)(100.0 * (t - a) / t + 0.5);
+}
+
+static long read_uptime(void) {
+    g_autofree gchar* text = read_file("/proc/uptime");
+    return text ? (long)g_ascii_strtod(text, NULL) : 0;
+}
+
+// The readings as JSON text, such as {"temperature":52.0,...}. Free with free().
+static char* readings_json(void) {
+    json_t* readings = json_pack("{s:f, s:f, s:i, s:I}", "temperature", read_temperature(),
+                                 "cpu_load", read_cpu_load(), "memory", read_memory(), "uptime",
+                                 (json_int_t)read_uptime());
+    char* text       = json_dumps(readings, JSON_COMPACT | JSON_REAL_PRECISION(4));
+    json_decref(readings);
+    return text;
+}
+
+// --- HTTP ------------------------------------------------------------------
+
+static gboolean apply_settings(gpointer user_data);
+
+static void respond(GOutputStream* out, const char* status, const char* body) {
+    g_autofree gchar* response =
+        g_strdup_printf("HTTP/1.1 %s\r\nContent-Type: application/json\r\n"
+                        "Content-Length: %zu\r\nCache-Control: no-store\r\n"
+                        "Connection: close\r\n\r\n%s",
+                        status, strlen(body), body);
+    g_output_stream_write_all(out, response, strlen(response), NULL, NULL, NULL);
+}
+
+static void send_settings(GOutputStream* out) {
+    g_autofree gchar* body = g_strdup_printf("{\"interval\":%d}", app.interval);
+    respond(out, "200 OK", body);
+}
+
+// PUT api/settings with {"interval": 5}. Jansson checks the JSON for us.
+static void change_settings(GOutputStream* out, const char* body) {
+    json_error_t error;
+    json_t* request = json_loads(body, 0, &error);
+    json_t* value   = json_object_get(request, "interval");
+    if (!json_is_integer(value) || json_integer_value(value) < 1 ||
+        json_integer_value(value) > 3600) {
+        respond(out, "400 Bad Request", "{\"error\":\"send {\\\"interval\\\": 1 to 3600}\"}");
+        json_decref(request);
+        return;
+    }
+    g_autofree gchar* text = g_strdup_printf("%d", (int)json_integer_value(value));
+    json_decref(request);
+    GError* gerror = NULL;
+    if (!ax_parameter_set(app.params, "IntervalSeconds", text, TRUE, &gerror)) {
+        syslog(LOG_ERR, "Could not set IntervalSeconds: %s", gerror->message);
+        g_error_free(gerror);
+        respond(out, "500 Internal Server Error", "{\"error\":\"could not save\"}");
+        return;
+    }
+    syslog(LOG_INFO, "IntervalSeconds set to %s through the API", text);
+    // The app isn't told about its own changes: apply it now (lesson 4).
+    apply_settings(NULL);
+    send_settings(out);
+}
+
+// GET api/events: answer with headers but no length, keep the connection,
+// and write one event to it each time the timer runs (send_to_streams).
+static void open_stream(GSocketConnection* connection, GOutputStream* out) {
+    const char* headers = "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n"
+                          "Cache-Control: no-store\r\nConnection: keep-alive\r\n\r\n";
+    g_autofree char* first = NULL;
+    char* readings         = readings_json();
+    first                  = g_strdup_printf("%sdata: %s\n\n", headers, readings);
+    free(readings);
+    if (g_output_stream_write_all(out, first, strlen(first), NULL, NULL, NULL)) {
+        app.streams = g_list_prepend(app.streams, g_object_ref(connection));
+        syslog(LOG_INFO, "Dashboard connected, %u open", g_list_length(app.streams));
+    }
+}
+
+static void send_to_streams(void) {
+    if (!app.streams) {
+        return;
+    }
+    char* readings          = readings_json();
+    g_autofree gchar* event = g_strdup_printf("data: %s\n\n", readings);
+    free(readings);
+    for (GList* item = app.streams; item;) {
+        GList* next                   = item->next;
+        GSocketConnection* connection = item->data;
+        GOutputStream* out            = g_io_stream_get_output_stream(G_IO_STREAM(connection));
+        if (!g_output_stream_write_all(out, event, strlen(event), NULL, NULL, NULL)) {
+            // The browser left: forget the connection.
+            g_io_stream_close(G_IO_STREAM(connection), NULL, NULL);
+            g_object_unref(connection);
+            app.streams = g_list_delete_link(app.streams, item);
+            syslog(LOG_INFO, "Dashboard disconnected, %u open", g_list_length(app.streams));
+        }
+        item = next;
+    }
+}
+
+// Read one HTTP request and answer it (Foundations lesson 4).
+static gboolean on_request(GSocketService* service, GSocketConnection* connection, GObject* source,
+                           gpointer user_data) {
+    (void)service;
+    (void)source;
+    (void)user_data;
+    GInputStream* in   = g_io_stream_get_input_stream(G_IO_STREAM(connection));
+    GOutputStream* out = g_io_stream_get_output_stream(G_IO_STREAM(connection));
+    gchar buffer[MAX_REQUEST];
+    gsize total = 0, header_length = 0;
+    glong content_length = 0;
+
+    while (total < sizeof(buffer) - 1) {
+        gssize got = g_input_stream_read(in, buffer + total, sizeof(buffer) - 1 - total, NULL, NULL);
+        if (got <= 0) {
+            break;
+        }
+        total += got;
+        buffer[total] = '\0';
+        gchar* end    = strstr(buffer, "\r\n\r\n");
+        if (!end) {
+            continue;
+        }
+        header_length            = end - buffer + 4;
+        g_autofree gchar* headers = g_ascii_strdown(buffer, header_length);
+        gchar* field             = strstr(headers, "content-length:");
+        content_length = field ? strtol(field + strlen("content-length:"), NULL, 10) : 0;
+        if (total - header_length >= (gsize)content_length) {
+            break;
+        }
+    }
+    if (header_length == 0) {
+        respond(out, "400 Bad Request", "{\"error\":\"bad request\"}");
+        g_io_stream_close(G_IO_STREAM(connection), NULL, NULL);
+        return TRUE;
+    }
+
+    // "GET /local/iot_api/api/readings HTTP/1.1": match on the end of the path.
+    g_auto(GStrv) parts    = g_strsplit(buffer, " ", 3);
+    const char* method     = parts[0];
+    const char* path       = parts[1] ? parts[1] : "";
+    g_autofree gchar* body = g_strndup(buffer + header_length, total - header_length);
+
+    if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/events")) {
+        open_stream(connection, out);
+        return TRUE;  // keep the connection open
+    }
+    if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/readings")) {
+        char* readings = readings_json();
+        respond(out, "200 OK", readings);
+        free(readings);
+    } else if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/settings")) {
+        send_settings(out);
+    } else if (g_str_equal(method, "PUT") && g_str_has_suffix(path, "/settings")) {
+        change_settings(out, body);
+    } else {
+        respond(out, "404 Not Found", "{\"error\":\"not found\"}");
+    }
+    g_io_stream_close(G_IO_STREAM(connection), NULL, NULL);
+    return TRUE;
+}
+
+// --- Settings --------------------------------------------------------------
+
+static gboolean on_timer(gpointer user_data) {
+    (void)user_data;
+    send_to_streams();
+    return G_SOURCE_CONTINUE;
+}
+
+static gboolean apply_settings(gpointer user_data) {
+    (void)user_data;
+    g_atomic_int_set(&app.apply_pending, 0);
+    g_autofree gchar* value = NULL;
+    int interval            = 2;
+    if (ax_parameter_get(app.params, "IntervalSeconds", &value, NULL)) {
+        interval = CLAMP(atoi(value), 1, 3600);
+    }
+    if (interval == app.interval) {
+        return G_SOURCE_REMOVE;
+    }
+    if (app.timer) {
+        g_source_remove(app.timer);
+    }
+    app.interval = interval;
+    app.timer    = g_timeout_add_seconds(interval, on_timer, NULL);
+    syslog(LOG_INFO, "Settings: IntervalSeconds=%d", interval);
+    return G_SOURCE_REMOVE;
+}
+
+// Runs on axparameter's own thread: only schedule the work (Foundations 2).
+static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
+    (void)name;
+    (void)value;
+    (void)user_data;
+    if (g_atomic_int_compare_and_exchange(&app.apply_pending, 0, 1)) {
+        g_idle_add(apply_settings, NULL);
+    }
+}
+
+static gboolean on_signal(gpointer loop) {
+    g_main_loop_quit(loop);
+    return G_SOURCE_REMOVE;
+}
+
+int main(void) {
+    openlog(APP_NAME, LOG_PID, LOG_USER);
+    GError* error = NULL;
+    app.params    = ax_parameter_new(APP_NAME, &error);
+    if (!app.params) {
+        syslog(LOG_ERR, "Could not open parameters: %s", error->message);
+        return EXIT_FAILURE;
+    }
+    ax_parameter_register_callback(app.params, "IntervalSeconds", on_param_changed, NULL, NULL);
+    apply_settings(NULL);
+
+    // Listen on loopback only: the camera's reverse proxy is the way in.
+    GSocketService* service = g_socket_service_new();
+    GInetAddress* loopback  = g_inet_address_new_loopback(G_SOCKET_FAMILY_IPV4);
+    GSocketAddress* address = g_inet_socket_address_new(loopback, PORT);
+    if (!g_socket_listener_add_address(G_SOCKET_LISTENER(service), address, G_SOCKET_TYPE_STREAM,
+                                       G_SOCKET_PROTOCOL_TCP, NULL, NULL, &error)) {
+        syslog(LOG_ERR, "Could not listen on 127.0.0.1:%d: %s", PORT, error->message);
+        return EXIT_FAILURE;
+    }
+    g_object_unref(address);
+    g_object_unref(loopback);
+    g_signal_connect(service, "incoming", G_CALLBACK(on_request), NULL);
+    g_socket_service_start(service);
+    syslog(LOG_INFO, "REST API listening on 127.0.0.1:%d", PORT);
+
+    GMainLoop* loop = g_main_loop_new(NULL, FALSE);
+    g_unix_signal_add(SIGTERM, on_signal, loop);
+    g_unix_signal_add(SIGINT, on_signal, loop);
+    g_main_loop_run(loop);
+
+    g_list_free_full(app.streams, g_object_unref);
+    g_socket_service_stop(service);
+    g_object_unref(service);
+    ax_parameter_free(app.params);
+    g_main_loop_unref(loop);
+    syslog(LOG_INFO, "Stopped");
+    return EXIT_SUCCESS;
+}

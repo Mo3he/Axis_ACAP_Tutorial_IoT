@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>IoT 5 REST API</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f6fa;
+        --panel: #fff;
+        --ink: #152033;
+        --muted: #4f5d70;
+        --line: #d5dce6;
+        --accent: #1553c7;
+        --good: #15803d;
+        --bad: #b42318;
+        font: 100%/1.55 system-ui, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d121a;
+          --panel: #161e2a;
+          --ink: #eef2f9;
+          --muted: #b0bccc;
+          --line: #2f3b4b;
+          --accent: #8db6ff;
+          --good: #4ade80;
+          --bad: #f87171;
+        }
+      }
+      body {
+        margin: 0;
+        padding: 2rem 1rem;
+        background: var(--bg);
+        color: var(--ink);
+      }
+      main {
+        max-width: 44rem;
+        margin: auto;
+      }
+      h1 {
+        margin: 0 0 0.3rem;
+      }
+      #status {
+        color: var(--muted);
+        margin: 0 0 1.2rem;
+      }
+      #status.live {
+        color: var(--good);
+      }
+      #status.lost {
+        color: var(--bad);
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+        gap: 0.8rem;
+        margin-bottom: 1rem;
+      }
+      section,
+      .tile {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.8rem;
+        padding: 1rem 1.2rem;
+      }
+      section {
+        margin-bottom: 1rem;
+      }
+      .tile span {
+        display: block;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .tile strong {
+        font-size: 1.6rem;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      h2 {
+        font-size: 1rem;
+        margin: 0 0 0.6rem;
+      }
+      canvas {
+        width: 100%;
+        height: 8rem;
+        display: block;
+      }
+      input,
+      button {
+        font: inherit;
+        padding: 0.45rem 0.8rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--line);
+        background: var(--bg);
+        color: var(--ink);
+      }
+      button {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--panel);
+        cursor: pointer;
+      }
+      input {
+        width: 6rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Camera dashboard</h1>
+      <p id="status">Connecting...</p>
+
+      <div class="tiles">
+        <div class="tile"><span>Temperature</span><strong id="temperature">-</strong></div>
+        <div class="tile"><span>CPU load</span><strong id="cpu_load">-</strong></div>
+        <div class="tile"><span>Memory</span><strong id="memory">-</strong></div>
+        <div class="tile"><span>Uptime</span><strong id="uptime">-</strong></div>
+      </div>
+
+      <section>
+        <h2>CPU load, last 60 readings</h2>
+        <canvas id="chart" width="680" height="128"></canvas>
+      </section>
+
+      <section>
+        <h2>Settings</h2>
+        <form id="settings">
+          <label>Send a reading every <input id="interval" type="number" min="1" max="3600" /> seconds</label>
+          <button type="submit">Save</button>
+          <span id="saved"></span>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      // This page is served at /local/iot_api/index.html, so "api/..." goes to
+      // /local/iot_api/api/..., which the camera forwards to the app.
+      const $ = (id) => document.getElementById(id);
+      const history = [];
+
+      function uptime(seconds) {
+        const d = Math.floor(seconds / 86400);
+        const h = Math.floor((seconds % 86400) / 3600);
+        const m = Math.floor((seconds % 3600) / 60);
+        return `${d}d ${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+
+      function draw() {
+        const canvas = $("chart");
+        const ctx = canvas.getContext("2d");
+        const { width, height } = canvas;
+        ctx.clearRect(0, 0, width, height);
+        if (history.length < 2) return;
+        const top = Math.max(1, ...history) * 1.2;
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--accent");
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        history.forEach((value, i) => {
+          const x = (i / 59) * width;
+          const y = height - (value / top) * height;
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        });
+        ctx.stroke();
+      }
+
+      // Server-Sent Events: the browser keeps the connection open, and calls
+      // onmessage for every "data:" line. It reconnects by itself when the
+      // network drops, but gives up when the camera answers with an error,
+      // such as while the app is stopped. Then start over, after 5 seconds.
+      let events;
+      function connect() {
+        events = new EventSource("api/events");
+        events.onopen = () => {
+          $("status").textContent = "Live";
+          $("status").className = "live";
+        };
+        events.onerror = () => {
+          $("status").textContent = "Connection lost, reconnecting...";
+          $("status").className = "lost";
+          if (events.readyState === EventSource.CLOSED) setTimeout(connect, 5000);
+        };
+        events.onmessage = (event) => {
+          const r = JSON.parse(event.data);
+          $("temperature").textContent = `${r.temperature.toFixed(1)} °C`;
+          $("cpu_load").textContent = r.cpu_load.toFixed(2);
+          $("memory").textContent = `${r.memory} %`;
+          $("uptime").textContent = uptime(r.uptime);
+          history.push(r.cpu_load);
+          if (history.length > 60) history.shift();
+          draw();
+        };
+      }
+      connect();
+
+      // The REST API: read the settings once, and save them with PUT.
+      fetch("api/settings")
+        .then((response) => response.json())
+        .then((settings) => ($("interval").value = settings.interval));
+
+      $("settings").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const response = await fetch("api/settings", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ interval: Number($("interval").value) }),
+        });
+        $("saved").textContent = response.ok ? "Saved" : "Not saved: use 1 to 3600";
+      });
+    </script>
+  </body>
+</html>
