@@ -117,7 +117,8 @@ iot_control[3483823]: Settings: BrokerHost=&#39;192.168.2.14&#39; BrokerPort=188
 iot_control[3483823]: Command: alarm OFF
 iot_control[3483823]: Alarm is now OFF</code></pre></div>
 <p>To watch the messages too, subscribe to the command and state topics in your second terminal:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker exec mosquitto mosquitto_sub -u camera -P camera-pass -t &#39;camera1/set/#&#39; -t camera1/alarm -t camera1/interval -v</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>docker exec mosquitto mosquitto_sub -u camera -P camera-pass \
+  -t &#39;camera1/set/#&#39; -t camera1/alarm -t camera1/interval -v</code></pre></div>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>camera1/set/alarm ON
 camera1/alarm ON
 camera1/set/trigger PRESS

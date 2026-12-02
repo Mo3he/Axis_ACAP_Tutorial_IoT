@@ -91,7 +91,8 @@ iot_control[3483823]: Alarm is now OFF
 To watch the messages too, subscribe to the command and state topics in your second terminal:
 
 ```sh
-docker exec mosquitto mosquitto_sub -u camera -P camera-pass -t 'camera1/set/#' -t camera1/alarm -t camera1/interval -v
+docker exec mosquitto mosquitto_sub -u camera -P camera-pass \
+  -t 'camera1/set/#' -t camera1/alarm -t camera1/interval -v
 ```
 
 ```text

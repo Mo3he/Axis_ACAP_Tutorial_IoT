@@ -49,8 +49,10 @@ Then create the user `camera` with the password `camera-pass`, and start the bro
 
 ```sh
 docker run --rm -v "$PWD:/mosquitto/config" docker.io/library/eclipse-mosquitto:2 \
-  sh -c "mosquitto_passwd -c -b /mosquitto/config/passwd camera camera-pass && chown mosquitto:mosquitto /mosquitto/config/passwd"
-docker run -d --name mosquitto -p 1883:1883 -v "$PWD:/mosquitto/config" docker.io/library/eclipse-mosquitto:2
+  sh -c "mosquitto_passwd -c -b /mosquitto/config/passwd camera camera-pass \
+         && chown mosquitto:mosquitto /mosquitto/config/passwd"
+docker run -d --name mosquitto -p 1883:1883 \
+  -v "$PWD:/mosquitto/config" docker.io/library/eclipse-mosquitto:2
 ```
 
 With Podman, write `podman` instead of `docker`, here and in the rest of the track.
@@ -137,14 +139,17 @@ The app is sending events. Next, tell the camera to publish them.
 
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
-  "http://$CAM/axis-cgi/mqtt/client.cgi" -d '{"apiVersion":"1.0","method":"configureClient","params":{
+  "http://$CAM/axis-cgi/mqtt/client.cgi" \
+  -d '{"apiVersion":"1.0","method":"configureClient","params":{
     "server":{"host":"192.168.1.20","port":1883,"protocol":"tcp"},
     "username":"camera","password":"camera-pass","clientId":"my-camera",
     "keepAliveInterval":60,"connectTimeout":60,"cleanSession":true,"autoReconnect":true}}'
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
-  "http://$CAM/axis-cgi/mqtt/client.cgi" -d '{"apiVersion":"1.0","method":"activateClient","params":{}}'
+  "http://$CAM/axis-cgi/mqtt/client.cgi" \
+  -d '{"apiVersion":"1.0","method":"activateClient","params":{}}'
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
-  "http://$CAM/axis-cgi/mqtt/client.cgi" -d '{"apiVersion":"1.0","method":"getClientStatus"}'
+  "http://$CAM/axis-cgi/mqtt/client.cgi" \
+  -d '{"apiVersion":"1.0","method":"getClientStatus"}'
 ```
 
 `configureClient` saves the settings, `activateClient` connects, and `getClientStatus` should say `"connectionStatus": "connected"`. The MQTT client API takes JSON instead of URL parameters; `configureClient` needs all the fields shown.
@@ -165,10 +170,12 @@ The client is connected, but publishes nothing until you choose which events to 
 
 ```sh
 curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
-  "http://$CAM/axis-cgi/mqtt/event.cgi" -d '{"apiVersion":"1.0","method":"configureEventPublication","params":{
-    "eventFilterList":[
-      {"topicFilter":"axis:CameraApplicationPlatform/iot_events/Reading","qos":0,"retain":"none"},
-      {"topicFilter":"axis:CameraApplicationPlatform/iot_events/Hot","qos":0,"retain":"property"}]}}'
+  "http://$CAM/axis-cgi/mqtt/event.cgi" \
+  -d '{"apiVersion":"1.0","method":"configureEventPublication","params":{"eventFilterList":[
+    {"topicFilter":"axis:CameraApplicationPlatform/iot_events/Reading",
+     "qos":0,"retain":"none"},
+    {"topicFilter":"axis:CameraApplicationPlatform/iot_events/Hot",
+     "qos":0,"retain":"property"}]}}'
 ```
 
 > [!WARNING]
