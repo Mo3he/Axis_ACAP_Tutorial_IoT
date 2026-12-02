@@ -43,7 +43,7 @@ If you opened a new terminal, load `camera.env` first. Then move to this lesson'
 cam.sh stop iot_events
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client
 ./build.sh
-cam.sh install build/IoT_2_MQTT_1_0_0_aarch64.eap
+cam.sh install build/IoT_2_MQTT_1_0_1_aarch64.eap
 cam.sh start iot_mqtt
 ```
 
@@ -54,7 +54,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=iot_events"
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_2_MQTT_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_2_MQTT_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=iot_mqtt"
@@ -63,7 +63,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 The first build takes a few minutes longer than usual: it downloads and compiles Paho. Later builds reuse that step.
 
-Then tell the app where the broker is: its address (as in lesson 1, `192.168.1.20` is an example), and the login. You can also do this in the camera's web page: **Apps**, the app's menu, **Settings**.
+Then tell the app where the broker is: its address (as in lesson 1, `192.168.1.20` is an example), and the login. You can also do this in the camera's web page: **Apps** -> the app's menu -> **Settings**.
 
 <!-- tabs:install -->
 ### cam.sh
@@ -83,7 +83,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
   --data-urlencode root.iot_mqtt.Password=camera-pass \
   --data-urlencode root.iot_mqtt.BrokerHost=192.168.1.20
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep iot_mqtt
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i iot_mqtt
 ```
 <!-- /tabs -->
 
@@ -95,8 +95,8 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 The app's log:
 
 ```text
-iot_mqtt[3475055]: Settings: BrokerHost='192.168.2.14' BrokerPort=1883 Username='camera' TopicPrefix='camera1' IntervalSeconds=10
-iot_mqtt[3475055]: Connected to tcp://192.168.2.14:1883
+iot_mqtt[3475055]: Settings: BrokerHost='192.168.1.20' BrokerPort=1883 Username='camera' TopicPrefix='camera1' IntervalSeconds=10
+iot_mqtt[3475055]: Connected to tcp://192.168.1.20:1883
 iot_mqtt[3475055]: Published camera1/readings {"temperature":52.0,"cpu_load":0.63,"memory":87}
 iot_mqtt[3475055]: Published camera1/readings {"temperature":52.0,"cpu_load":0.61,"memory":87}
 ```
@@ -129,7 +129,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
 <!-- /tabs -->
 
 ```text
-root.Iot_mqtt.BrokerHost=192.168.2.14
+root.Iot_mqtt.BrokerHost=192.168.1.20
 root.Iot_mqtt.BrokerPort=1883
 root.Iot_mqtt.IntervalSeconds=10
 root.Iot_mqtt.Password=******
@@ -214,14 +214,16 @@ Open [`app/main.c`](app/main.c).
 
 ```c
 MQTTClient_create(&app.client, app.server, client_id, MQTTCLIENT_PERSISTENCE_NONE, NULL);
-MQTTClient_setCallbacks(app.client, NULL, connection_lost, message_arrived, NULL);
+app.generation++;
+MQTTClient_setCallbacks(app.client, GUINT_TO_POINTER(app.generation), connection_lost,
+                        message_arrived, NULL);
 ...
 int rc = MQTTClient_connect(app.client, &opts);
 ```
 
 - `app.server` is a URL such as `tcp://192.168.1.20:1883`.
 - The **client ID** must be unique on the broker: if two clients use the same ID, the broker disconnects the first. The app uses its name and the camera's host name.
-- The **callbacks** tell Paho what to call when the connection drops, or when a message arrives (in [lesson 4](../04-commands/README.md)).
+- The **callbacks** tell Paho what to call when the connection drops, or when a message arrives (in [lesson 4](../04-commands/README.md)). Paho passes the second argument, the **context**, back to each callback. Here it's a number that goes up with every new client, explained below.
 
 If the connection fails, the app tries again every 10 seconds, and logs why: a wrong login, an address nobody answers on, and so on.
 
@@ -253,9 +255,11 @@ Paho handles the network in its own thread, and calls `connection_lost()` from t
 
 ```c
 static void connection_lost(void* context, char* cause) {
-    g_idle_add(on_lost, NULL);
+    g_idle_add(on_lost, context);  // context: the client's generation
 }
 ```
+
+When the settings change, the app replaces its client. A "connection lost" from the old client may still be waiting on the main loop, so `on_lost()` acts only if the number it gets is the current client's (`app.generation`).
 
 Everything else, connecting, publishing and the settings, runs on the main loop, so it never runs twice at the same time.
 

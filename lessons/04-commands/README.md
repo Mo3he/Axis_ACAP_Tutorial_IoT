@@ -29,6 +29,9 @@ When you use a control, Home Assistant publishes to its **command topic**. The a
 
 **Alarm** and **Trigger** are ordinary camera events, like those of [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/). Camera rules can act on them: show text on the video, record, switch on a light or a siren connected to the camera. So Home Assistant can control anything the camera can do, through one small app.
 
+> [!WARNING]
+> Anyone who can publish to `camera1/set/` on the broker can now trigger the camera's events. Keep the broker's login private, and on a shared broker, use its access control (for Mosquitto, an `acl_file`) so only Home Assistant may publish there.
+
 ## Build, install and run
 
 If you opened a new terminal, load `camera.env` first. Then stop lesson 3's app, move to this lesson's folder, and build, install and start the app:
@@ -40,7 +43,7 @@ If you opened a new terminal, load `camera.env` first. Then stop lesson 3's app,
 cam.sh stop iot_ha
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/04-commands
 ./build.sh
-cam.sh install build/IoT_4_Commands_1_0_0_aarch64.eap
+cam.sh install build/IoT_4_Commands_1_0_1_aarch64.eap
 cam.sh start iot_control
 cam.sh set iot_control Username camera
 cam.sh set iot_control Password camera-pass
@@ -54,7 +57,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=iot_ha"
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/04-commands
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_4_Commands_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_4_Commands_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=iot_control"
@@ -76,14 +79,14 @@ In Home Assistant, open the **Axis camera** device. It has a new **Controls** ca
 Turn on **Alarm**, press **Trigger**, set **Interval** to `15`, and turn **Alarm** off again. The app's log:
 
 ```text
-iot_control[3483823]: Connected to tcp://192.168.2.14:1883
+iot_control[3483823]: Connected to tcp://192.168.1.20:1883
 iot_control[3483823]: Listening for commands on camera1/set/#
 iot_control[3483823]: Command: alarm ON
 iot_control[3483823]: Alarm is now ON
 iot_control[3483823]: Command: trigger PRESS
 iot_control[3483823]: Trigger sent
 iot_control[3483823]: Command: interval 15
-iot_control[3483823]: Settings: BrokerHost='192.168.2.14' BrokerPort=1883 Username='camera' DeviceName='Axis camera' TopicPrefix='camera1' IntervalSeconds=15
+iot_control[3483823]: Settings: BrokerHost='192.168.1.20' BrokerPort=1883 Username='camera' DeviceName='Axis camera' TopicPrefix='camera1' IntervalSeconds=15
 iot_control[3483823]: Command: alarm OFF
 iot_control[3483823]: Alarm is now OFF
 ```

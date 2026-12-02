@@ -21,7 +21,7 @@
 #include <syslog.h>
 
 #define APP_NAME "iot_ha"
-#define APP_VERSION "1.0.0"
+#define APP_VERSION "1.0.1"
 #define RETRY_SECONDS 10
 
 typedef struct {
@@ -37,6 +37,7 @@ typedef struct {
     int interval;
     guint publish_timer;
     guint retry_timer;
+    guint generation;  // counts clients, so a late report from an old one is ignored
     gint apply_pending;
 } App;
 
@@ -143,8 +144,15 @@ static void publish_discovery(void) {
         "temperature", temperature, "cpu_load", sensor("cpu_load", "CPU load", NULL), "memory",
         sensor("memory", "Memory", "%"));
 
+    // json_pack() returns NULL if a value can't be JSON, such as a DeviceName
+    // that isn't valid UTF-8 text.
+    char* payload = config ? json_dumps(config, JSON_COMPACT) : NULL;
+    if (!payload) {
+        syslog(LOG_ERR, "Could not build the discovery message: check DeviceName");
+        json_decref(config);
+        return;
+    }
     g_autofree gchar* topic = g_strdup_printf("homeassistant/device/%s/config", app.device_id);
-    char* payload           = json_dumps(config, JSON_COMPACT);
     if (publish_to(topic, payload, TRUE)) {
         syslog(LOG_INFO, "Published discovery for '%s' to %s", app.device_name, topic);
     }
@@ -152,10 +160,10 @@ static void publish_discovery(void) {
     json_decref(config);
 }
 
-// Called on the main loop when Paho reports a lost connection.
+// Called on the main loop when Paho reports a lost connection. The report
+// may come from a client that has been replaced since: then ignore it.
 static gboolean on_lost(gpointer user_data) {
-    (void)user_data;
-    if (app.connected) {
+    if (GPOINTER_TO_UINT(user_data) == app.generation && app.connected) {
         app.connected = FALSE;
         syslog(LOG_WARNING, "Lost the connection to the broker, retrying every %d s",
                RETRY_SECONDS);
@@ -167,9 +175,8 @@ static gboolean on_lost(gpointer user_data) {
 // Paho's callbacks run on Paho's own thread: only hand the work to the main
 // loop, like the axparameter callback in Foundations lesson 2.
 static void connection_lost(void* context, char* cause) {
-    (void)context;
     (void)cause;
-    g_idle_add(on_lost, NULL);
+    g_idle_add(on_lost, context);  // context: the client's generation
 }
 
 static int message_arrived(void* context, char* topic, int length, MQTTClient_message* message) {
@@ -261,7 +268,9 @@ static void start_client(void) {
         app.client = NULL;
         return;
     }
-    MQTTClient_setCallbacks(app.client, NULL, connection_lost, message_arrived, NULL);
+    app.generation++;
+    MQTTClient_setCallbacks(app.client, GUINT_TO_POINTER(app.generation), connection_lost,
+                            message_arrived, NULL);
     try_connect(NULL);
 }
 
@@ -342,7 +351,8 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Runs on axparameter's own thread: only schedule the work (Foundations 2).
+// Runs inside axparameter, which must not be called from here: only schedule
+// the work (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     (void)name;
     (void)value;

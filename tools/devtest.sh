@@ -160,7 +160,7 @@ failures=$(printf '%s\n' "${FAILURES[@]+"${FAILURES[@]}"}" | jq -R . | jq -s 'ma
 jq -n --argjson packages "$packages" --argjson devices "$DEVICES" --argjson failures "$failures" \
 	--arg static "${static_only[*]+"no test device for: ${static_only[*]}"}" \
 	--arg at "$(date -u +%FT%TZ)" --arg host "$(hostname)" \
-	'{repo: "Axis_ACAP_Tutorial_Overlays", passed: ($failures | length == 0), tested_at: $at, host: $host,
+	'{repo: "Axis_ACAP_Tutorial_IoT", passed: ($failures | length == 0), tested_at: $at, host: $host,
 	  packages: $packages, devices: $devices, failures: $failures, static_only: $static}' >"$DIR/device-tests.json"
 
 echo

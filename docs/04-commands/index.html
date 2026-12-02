@@ -11,7 +11,7 @@
   <meta property="og:title" content="Commands from Home Assistant | IoT">
   <meta property="og:description" content="Control the camera from Home Assistant with a switch, a button and a number. The app subscribes to command topics and turns them into camera events and settings.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -79,12 +79,14 @@
 </tbody></table>
 <p>When you use a control, Home Assistant publishes to its <strong>command topic</strong>. The app subscribes to all of them at once, <code>camera1/set/#</code>, acts, and publishes the new state on a <strong>state topic</strong>, such as <code>camera1/alarm</code>, so Home Assistant shows what the camera really did.</p>
 <p><strong>Alarm</strong> and <strong>Trigger</strong> are ordinary camera events, like those of <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/">Foundations lesson 3</a>. Camera rules can act on them: show text on the video, record, switch on a light or a siren connected to the camera. So Home Assistant can control anything the camera can do, through one small app.</p>
+<div class="callout warning"><strong>Warning</strong><p>Anyone who can publish to <code>camera1/set/</code> on the broker can now trigger the camera&#39;s events. Keep the broker&#39;s login private, and on a shared broker, use its access control (for Mosquitto, an <code>acl_file</code>) so only Home Assistant may publish there.</p>
+</div>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
 <p>If you opened a new terminal, load <code>camera.env</code> first. Then stop lesson 3&#39;s app, move to this lesson&#39;s folder, and build, install and start the app:</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_ha
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/04-commands
 ./build.sh
-cam.sh install build/IoT_4_Commands_1_0_0_aarch64.eap
+cam.sh install build/IoT_4_Commands_1_0_1_aarch64.eap
 cam.sh start iot_control
 cam.sh set iot_control Username camera
 cam.sh set iot_control Password camera-pass
@@ -93,7 +95,7 @@ cam.sh set iot_control BrokerHost 192.168.1.20</code></pre></div>
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_ha&quot;
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/04-commands
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_4_Commands_1_0_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_4_Commands_1_0_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_control&quot;
@@ -106,14 +108,14 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-c
 <p>In Home Assistant, open the <strong>Axis camera</strong> device. It has a new <strong>Controls</strong> card:</p>
 <figure><img src="images/controls.webp?v=a6f6e1d80c" alt="The Axis camera device in Home Assistant, with Controls: an Alarm switch, an Interval box of 10 seconds and a Trigger button with Press, next to the Sensors" loading="lazy"><figcaption>The camera&#39;s controls in Home Assistant</figcaption></figure>
 <p>Turn on <strong>Alarm</strong>, press <strong>Trigger</strong>, set <strong>Interval</strong> to <code>15</code>, and turn <strong>Alarm</strong> off again. The app&#39;s log:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_control[3483823]: Connected to tcp://192.168.2.14:1883
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_control[3483823]: Connected to tcp://192.168.1.20:1883
 iot_control[3483823]: Listening for commands on camera1/set/#
 iot_control[3483823]: Command: alarm ON
 iot_control[3483823]: Alarm is now ON
 iot_control[3483823]: Command: trigger PRESS
 iot_control[3483823]: Trigger sent
 iot_control[3483823]: Command: interval 15
-iot_control[3483823]: Settings: BrokerHost=&#39;192.168.2.14&#39; BrokerPort=1883 Username=&#39;camera&#39; DeviceName=&#39;Axis camera&#39; TopicPrefix=&#39;camera1&#39; IntervalSeconds=15
+iot_control[3483823]: Settings: BrokerHost=&#39;192.168.1.20&#39; BrokerPort=1883 Username=&#39;camera&#39; DeviceName=&#39;Axis camera&#39; TopicPrefix=&#39;camera1&#39; IntervalSeconds=15
 iot_control[3483823]: Command: alarm OFF
 iot_control[3483823]: Alarm is now OFF</code></pre></div>
 <p>To watch the messages too, subscribe to the command and state topics in your second terminal:</p>

@@ -62,6 +62,8 @@ With Podman, write `podman` instead of `docker`, here and in the rest of the tra
 
 > [!NOTE]
 > Any password works; `camera-pass` keeps the examples short. Use a real one for a broker that stays running.
+>
+> Plain MQTT on port 1883 is **not encrypted**: the password and every message cross the network as they are. That's fine on your own network for learning; elsewhere, use MQTT over TLS on port 8883 (see [Ports & security](https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT#ports--security)).
 
 Now subscribe to every topic (`#`), in a **second terminal**, and leave it open. `mosquitto_sub` is the broker's own command-line client, already in the container:
 
@@ -114,7 +116,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_1_Events_1_0_0_aar
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=iot_events"
 curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
-  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep iot_events
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i iot_events
 ```
 <!-- /tabs -->
 
@@ -152,7 +154,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
   -d '{"apiVersion":"1.0","method":"getClientStatus"}'
 ```
 
-`configureClient` saves the settings, `activateClient` connects, and `getClientStatus` should say `"connectionStatus": "connected"`. The MQTT client API takes JSON instead of URL parameters; `configureClient` needs all the fields shown.
+`configureClient` saves the settings, `activateClient` connects, and `getClientStatus` should say `"connectionStatus": "connected"`. The MQTT client API takes JSON instead of URL parameters. `configureClient` refuses a request without `clientId` or `cleanSession`; the other fields shown are the ones this lesson sets.
 <!-- /tabs -->
 
 ## 4. Publish the app's events
@@ -204,7 +206,7 @@ The **topic** is made of:
 
 In the **message**, `timestamp` is when the event happened, in milliseconds since 1970, and `data` holds the event's data fields. Every value is a string, even the numbers, so whatever reads them must convert them.
 
-The `Hot` message arrived first, as soon as you subscribed, even though it was sent a while before. That's **Retain: Property**: the broker keeps the last message of a stateful event and hands it to every new subscriber, so they know the current state at once. A reading is only news when it's sent, so it isn't retained.
+The `Hot` message came first, as soon as you added its condition. To see what **Retain: Property** does, stop `mosquitto_sub` with **Ctrl+C** and start it again: `Hot` arrives at once, before any new reading, even though it was sent a while ago. The broker keeps the last message of a stateful event and hands it to every new subscriber, so they know the current state straight away. A reading is only news when it's sent, so it isn't retained.
 
 Now make the camera "hot": set the limit below its temperature, wait for the next reading, and set it back:
 
@@ -313,7 +315,7 @@ Check the conditions in the **MQTT publication** tab, and that the app runs (`ca
 <details>
 <summary>The broker exits with <code>Unable to open pwfile</code></summary>
 
-The broker can't read the password file. Run the `mosquitto_passwd` command again, with the `chown` part.
+The broker can't read the password file. Run the `mosquitto_passwd` command again, with the `chown` part. On Linux with SELinux, such as Fedora, also add `:Z` to the end of each `-v` option, such as `-v "$PWD:/mosquitto/config:Z"`, so the container may use the folder.
 
 </details>
 

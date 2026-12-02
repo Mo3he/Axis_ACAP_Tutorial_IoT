@@ -11,7 +11,7 @@
   <meta property="og:title" content="Your own MQTT client | IoT">
   <meta property="og:description" content="Give the app its own MQTT client with the Eclipse Paho library, built from source in the Dockerfile, and publish exactly the topics and JSON you want.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -77,18 +77,18 @@
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_events
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client
 ./build.sh
-cam.sh install build/IoT_2_MQTT_1_0_0_aarch64.eap
+cam.sh install build/IoT_2_MQTT_1_0_1_aarch64.eap
 cam.sh start iot_mqtt</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_events&quot;
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_2_MQTT_1_0_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_2_MQTT_1_0_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_mqtt&quot;</code></pre></div>
 </div></div><p>The first build takes a few minutes longer than usual: it downloads and compiles Paho. Later builds reuse that step.</p>
-<p>Then tell the app where the broker is: its address (as in lesson 1, <code>192.168.1.20</code> is an example), and the login. You can also do this in the camera&#39;s web page: <strong>Apps</strong>, the app&#39;s menu, <strong>Settings</strong>.</p>
+<p>Then tell the app where the broker is: its address (as in lesson 1, <code>192.168.1.20</code> is an example), and the login. You can also do this in the camera&#39;s web page: <strong>Apps</strong> -&gt; the app&#39;s menu -&gt; <strong>Settings</strong>.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set iot_mqtt Username camera
 cam.sh set iot_mqtt Password camera-pass
 cam.sh set iot_mqtt BrokerHost 192.168.1.20
@@ -98,13 +98,13 @@ cam.sh logs iot_mqtt</code></pre></div>
   --data-urlencode root.iot_mqtt.Password=camera-pass \
   --data-urlencode root.iot_mqtt.BrokerHost=192.168.1.20
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
-  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep iot_mqtt</code></pre></div>
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_mqtt</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="callout note"><strong>Note</strong><p>Right after you install an app, the camera can take a minute or two to pass the first setting changes on to it. If the log still says <code>Set BrokerHost to connect to a broker</code>, wait a little. Later changes arrive within seconds.</p>
 </div>
 <p>The app&#39;s log:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_mqtt[3475055]: Settings: BrokerHost=&#39;192.168.2.14&#39; BrokerPort=1883 Username=&#39;camera&#39; TopicPrefix=&#39;camera1&#39; IntervalSeconds=10
-iot_mqtt[3475055]: Connected to tcp://192.168.2.14:1883
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_mqtt[3475055]: Settings: BrokerHost=&#39;192.168.1.20&#39; BrokerPort=1883 Username=&#39;camera&#39; TopicPrefix=&#39;camera1&#39; IntervalSeconds=10
+iot_mqtt[3475055]: Connected to tcp://192.168.1.20:1883
 iot_mqtt[3475055]: Published camera1/readings {&quot;temperature&quot;:52.0,&quot;cpu_load&quot;:0.63,&quot;memory&quot;:87}
 iot_mqtt[3475055]: Published camera1/readings {&quot;temperature&quot;:52.0,&quot;cpu_load&quot;:0.61,&quot;memory&quot;:87}</code></pre></div>
 <p>And in the second terminal:</p>
@@ -116,7 +116,7 @@ camera1/readings {&quot;temperature&quot;:52.0,&quot;cpu_load&quot;:0.61,&quot;m
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh params iot_mqtt</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/param.cgi?action=list&amp;group=root.iot_mqtt&quot;</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>root.Iot_mqtt.BrokerHost=192.168.2.14
+</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>root.Iot_mqtt.BrokerHost=192.168.1.20
 root.Iot_mqtt.BrokerPort=1883
 root.Iot_mqtt.IntervalSeconds=10
 root.Iot_mqtt.Password=******
@@ -166,13 +166,15 @@ RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; acap-build . -a LICENSE-pa
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/blob/main/lessons/02-mqtt-client/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>
 <h3 id="1-create-a-client-and-connect"><a class="anchor" href="#1-create-a-client-and-connect" aria-hidden="true">#</a>1. Create a client and connect</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>MQTTClient_create(&amp;app.client, app.server, client_id, MQTTCLIENT_PERSISTENCE_NONE, NULL);
-MQTTClient_setCallbacks(app.client, NULL, connection_lost, message_arrived, NULL);
+app.generation++;
+MQTTClient_setCallbacks(app.client, GUINT_TO_POINTER(app.generation), connection_lost,
+                        message_arrived, NULL);
 ...
 int rc = MQTTClient_connect(app.client, &amp;opts);</code></pre></div>
 <ul>
 <li><code>app.server</code> is a URL such as <code>tcp://192.168.1.20:1883</code>.</li>
 <li>The <strong>client ID</strong> must be unique on the broker: if two clients use the same ID, the broker disconnects the first. The app uses its name and the camera&#39;s host name.</li>
-<li>The <strong>callbacks</strong> tell Paho what to call when the connection drops, or when a message arrives (in <a href="../04-commands/">lesson 4</a>).</li>
+<li>The <strong>callbacks</strong> tell Paho what to call when the connection drops, or when a message arrives (in <a href="../04-commands/">lesson 4</a>). Paho passes the second argument, the <strong>context</strong>, back to each callback. Here it&#39;s a number that goes up with every new client, explained below.</li>
 </ul>
 <p>If the connection fails, the app tries again every 10 seconds, and logs why: a wrong login, an address nobody answers on, and so on.</p>
 <h3 id="2-publish"><a class="anchor" href="#2-publish" aria-hidden="true">#</a>2. Publish</h3>
@@ -191,8 +193,9 @@ opts.will      = &amp;will;</code></pre></div>
 <h3 id="4-pahos-thread-and-the-main-loop"><a class="anchor" href="#4-pahos-thread-and-the-main-loop" aria-hidden="true">#</a>4. Paho&#39;s thread and the main loop</h3>
 <p>Paho handles the network in its own thread, and calls <code>connection_lost()</code> from there. Like the axparameter callback in <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/">Foundations lesson 2</a>, it only hands the work to the main loop:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>static void connection_lost(void* context, char* cause) {
-    g_idle_add(on_lost, NULL);
+    g_idle_add(on_lost, context);  // context: the client&#39;s generation
 }</code></pre></div>
+<p>When the settings change, the app replaces its client. A &quot;connection lost&quot; from the old client may still be waiting on the main loop, so <code>on_lost()</code> acts only if the number it gets is the current client&#39;s (<code>app.generation</code>).</p>
 <p>Everything else, connecting, publishing and the settings, runs on the main loop, so it never runs twice at the same time.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>

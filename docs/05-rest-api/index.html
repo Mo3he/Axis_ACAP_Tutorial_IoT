@@ -11,7 +11,7 @@
   <meta property="og:title" content="REST API and live dashboard | IoT">
   <meta property="og:description" content="Serve your own REST API from the camera, stream readings live with Server-Sent Events, and build a dashboard page that updates by itself. No broker needed.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -77,20 +77,23 @@
 <p>Asking again and again for news is called <strong>polling</strong>. <code>api/events</code> is the opposite: the client asks once, and the camera keeps the answer open and adds to it whenever there&#39;s something new. Browsers support this out of the box, as <strong>Server-Sent Events</strong>, so the dashboard page needs no library.</p>
 <figure><img src="images/dashboard.webp?v=e9f966e8cb" alt="The Camera dashboard page: Live, tiles with Temperature 52.0 °C, CPU load 2.12, Memory 86 % and Uptime 4d 11:02, a line graph of the CPU load, and a setting for how often to send a reading" loading="lazy"><figcaption>The dashboard, in the camera&#39;s web page</figcaption></figure>
 <h2 id="build-install-and-run"><a class="anchor" href="#build-install-and-run" aria-hidden="true">#</a>Build, install and run</h2>
-<p>This app doesn&#39;t use MQTT, so the broker isn&#39;t needed. If you opened a new terminal, load <code>camera.env</code> first. Then move to this lesson&#39;s folder, and build, install and start the app:</p>
-<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api
+<p>This app doesn&#39;t use MQTT, so the broker isn&#39;t needed. If you opened a new terminal, load <code>camera.env</code> first. Then stop lesson 4&#39;s app, move to this lesson&#39;s folder, and build, install and start the app:</p>
+<div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_control
+cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api
 ./build.sh
-cam.sh install build/IoT_5_REST_API_1_0_0_aarch64.eap
+cam.sh install build/IoT_5_REST_API_1_0_1_aarch64.eap
 cam.sh start iot_api
 cam.sh logs iot_api</code></pre></div>
-</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api
+</div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
+  &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_control&quot;
+cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_5_REST_API_1_0_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_5_REST_API_1_0_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_api&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
-  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep iot_api</code></pre></div>
+  &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_api</code></pre></div>
 </div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_api[3485873]: Settings: IntervalSeconds=2
 iot_api[3485873]: REST API listening on 127.0.0.1:2305</code></pre></div>
 <h2 id="use-the-api"><a class="anchor" href="#use-the-api" aria-hidden="true">#</a>Use the API</h2>
@@ -133,7 +136,7 @@ if (g_str_equal(method, &quot;GET&quot;) &amp;&amp; g_str_has_suffix(path, &quot
 } else if (g_str_equal(method, &quot;PUT&quot;) &amp;&amp; g_str_has_suffix(path, &quot;/settings&quot;)) {
     change_settings(out, body);
 }</code></pre></div>
-<p>Each <strong>resource</strong> (<code>readings</code>, <code>settings</code>, <code>events</code>) has a path, and the <strong>method</strong> says what to do with it: <code>GET</code> reads, <code>PUT</code> replaces. Every answer is JSON, with an HTTP status that says how it went: <code>200&nbsp;OK</code>, <code>400&nbsp;Bad&nbsp;Request</code> when the request is wrong, <code>404&nbsp;Not&nbsp;Found</code> for an unknown path.</p>
+<p>Each <strong>resource</strong> (<code>readings</code>, <code>settings</code>, <code>events</code>) has a path, and the <strong>method</strong> says what to do with it: <code>GET</code> reads, <code>PUT</code> replaces. Every answer is JSON, with an HTTP status that says how it went: <code>200&nbsp;OK</code>, <code>400&nbsp;Bad&nbsp;Request</code> when the request is wrong, <code>405&nbsp;Method&nbsp;Not&nbsp;Allowed</code> with an <code>Allow</code> header when the path exists but not for that method (such as <code>DELETE&nbsp;api/settings</code>), and <code>404&nbsp;Not&nbsp;Found</code> for an unknown path. A query string, such as <code>?x=1</code>, is ignored.</p>
 <h3 id="2-read-json-safely"><a class="anchor" href="#2-read-json-safely" aria-hidden="true">#</a>2. Read JSON safely</h3>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>json_t* request = json_loads(body, 0, &amp;error);
 json_t* value   = json_object_get(request, &quot;interval&quot;);
@@ -152,6 +155,7 @@ app.streams = g_list_prepend(app.streams, g_object_ref(connection));</code></pre
 
 </code></pre></div>
 <p>The format is that simple: <code>data:</code>, the message, and an empty line to end it. When a write fails, the browser has left, and the app closes the connection and drops it from the list.</p>
+<p>Two details keep this robust. Every 15 seconds the app also writes <code>:&nbsp;ping</code>, a comment line that browsers ignore, so a stream with a long interval never looks idle to a proxy. And every connection has a 5 second timeout (<code>g_socket_set_timeout()</code>), because the app reads and writes while the main loop waits: a client that stops answering mustn&#39;t hold up everything else.</p>
 <h3 id="4-the-dashboard"><a class="anchor" href="#4-the-dashboard" aria-hidden="true">#</a>4. The dashboard</h3>
 <p>The page, <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/blob/main/lessons/05-rest-api/app/html/index.html" target="_blank" rel="noopener"><code>app/html/index.html</code></a>, is served by the camera at <code>/local/iot_api/index.html</code> (manifest: <code>settingPage</code>). Its script does three things:</p>
 <div class="code"><span class="lang">js</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>events = new EventSource(&quot;api/events&quot;);

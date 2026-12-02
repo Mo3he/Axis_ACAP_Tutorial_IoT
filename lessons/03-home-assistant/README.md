@@ -28,7 +28,7 @@ homeassistant/device/accc8e012345/config
 
 ## Run Home Assistant
 
-If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker.
+If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. It must be recent enough to take one discovery message for a whole device; this lesson was tested with Home Assistant 2026.11.
 
 Otherwise, run Home Assistant next to your broker, in a container:
 
@@ -58,7 +58,7 @@ If you opened a new terminal, load `camera.env` first. Then stop lesson 2's app,
 cam.sh stop iot_mqtt
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-cam.sh install build/IoT_3_Home_Assistant_1_0_0_aarch64.eap
+cam.sh install build/IoT_3_Home_Assistant_1_0_1_aarch64.eap
 cam.sh start iot_ha
 cam.sh set iot_ha Username camera
 cam.sh set iot_ha Password camera-pass
@@ -72,7 +72,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=iot_mqtt"
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_3_Home_Assistant_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_3_Home_Assistant_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=iot_ha"
@@ -88,8 +88,8 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
 As in lesson 2, the first settings can take a minute or two to arrive after an install. The app's log:
 
 ```text
-iot_ha[3479263]: Settings: BrokerHost='192.168.2.14' BrokerPort=1883 Username='camera' DeviceName='Axis camera' TopicPrefix='camera1' IntervalSeconds=10
-iot_ha[3479263]: Connected to tcp://192.168.2.14:1883
+iot_ha[3479263]: Settings: BrokerHost='192.168.1.20' BrokerPort=1883 Username='camera' DeviceName='Axis camera' TopicPrefix='camera1' IntervalSeconds=10
+iot_ha[3479263]: Connected to tcp://192.168.1.20:1883
 iot_ha[3479263]: Published discovery for 'Axis camera' to homeassistant/device/accc8e012345/config
 iot_ha[3479263]: Published camera1/readings {"temperature":52.0,"cpu_load":1.0,"memory":86}
 iot_ha[3479263]: Published camera1/readings {"temperature":53.0,"cpu_load":1.15,"memory":86}
@@ -163,7 +163,7 @@ The result, formatted:
 ```json
 {
   "device": { "identifiers": ["axis_accc8e012345"], "name": "Axis camera", "manufacturer": "Axis Communications" },
-  "origin": { "name": "iot_ha", "sw_version": "1.0.0" },
+  "origin": { "name": "iot_ha", "sw_version": "1.0.1" },
   "state_topic": "camera1/readings",
   "availability_topic": "camera1/status",
   "qos": 1,
@@ -196,6 +196,13 @@ To see the message yourself, subscribe to it: `docker exec mosquitto mosquitto_s
 <summary>No device appears in Home Assistant</summary>
 
 Check that the MQTT integration in Home Assistant is connected to the same broker as the app, and that the app's log says `Published discovery`. Subscribe to `homeassistant/#` with `mosquitto_sub` to see whether the message reached the broker.
+
+</details>
+
+<details>
+<summary>Home Assistant can't connect to the broker</summary>
+
+Check the address, port, user name and password in the MQTT integration. If your computer's address doesn't work from inside the Home Assistant container, try `host.docker.internal` (Docker Desktop) or `host.containers.internal` (Podman) as the broker: both mean "the computer this container runs on".
 
 </details>
 

@@ -83,18 +83,27 @@ static char* readings_json(void) {
 
 static gboolean apply_settings(gpointer user_data);
 
-static void respond(GOutputStream* out, const char* status, const char* body) {
+// extra: more header lines, such as "Allow: GET\r\n", or "".
+static void respond_with(GOutputStream* out, const char* status, const char* extra,
+                         const char* body) {
     g_autofree gchar* response =
         g_strdup_printf("HTTP/1.1 %s\r\nContent-Type: application/json\r\n"
-                        "Content-Length: %zu\r\nCache-Control: no-store\r\n"
+                        "Content-Length: %zu\r\nCache-Control: no-store\r\n%s"
                         "Connection: close\r\n\r\n%s",
-                        status, strlen(body), body);
+                        status, strlen(body), extra, body);
     g_output_stream_write_all(out, response, strlen(response), NULL, NULL, NULL);
 }
 
+static void respond(GOutputStream* out, const char* status, const char* body) {
+    respond_with(out, status, "", body);
+}
+
 static void send_settings(GOutputStream* out) {
-    g_autofree gchar* body = g_strdup_printf("{\"interval\":%d}", app.interval);
+    json_t* settings = json_pack("{s:i}", "interval", app.interval);
+    char* body       = json_dumps(settings, JSON_COMPACT);
     respond(out, "200 OK", body);
+    free(body);
+    json_decref(settings);
 }
 
 // PUT api/settings with {"interval": 5}. Jansson checks the JSON for us.
@@ -138,18 +147,13 @@ static void open_stream(GSocketConnection* connection, GOutputStream* out) {
     }
 }
 
-static void send_to_streams(void) {
-    if (!app.streams) {
-        return;
-    }
-    char* readings          = readings_json();
-    g_autofree gchar* event = g_strdup_printf("data: %s\n\n", readings);
-    free(readings);
+// Write text to every open stream, and forget the ones whose browser left.
+static void write_to_streams(const char* text) {
     for (GList* item = app.streams; item;) {
         GList* next                   = item->next;
         GSocketConnection* connection = item->data;
         GOutputStream* out            = g_io_stream_get_output_stream(G_IO_STREAM(connection));
-        if (!g_output_stream_write_all(out, event, strlen(event), NULL, NULL, NULL)) {
+        if (!g_output_stream_write_all(out, text, strlen(text), NULL, NULL, NULL)) {
             // The browser left: forget the connection.
             g_io_stream_close(G_IO_STREAM(connection), NULL, NULL);
             g_object_unref(connection);
@@ -160,6 +164,24 @@ static void send_to_streams(void) {
     }
 }
 
+static void send_to_streams(void) {
+    if (!app.streams) {
+        return;
+    }
+    char* readings          = readings_json();
+    g_autofree gchar* event = g_strdup_printf("data: %s\n\n", readings);
+    free(readings);
+    write_to_streams(event);
+}
+
+// Every 15 s: a comment line, which browsers ignore. It keeps quiet streams
+// alive through proxies that close connections with nothing to send.
+static gboolean on_ping(gpointer user_data) {
+    (void)user_data;
+    write_to_streams(": ping\n\n");
+    return G_SOURCE_CONTINUE;
+}
+
 // Read one HTTP request and answer it (Foundations lesson 4).
 static gboolean on_request(GSocketService* service, GSocketConnection* connection, GObject* source,
                            gpointer user_data) {
@@ -168,6 +190,9 @@ static gboolean on_request(GSocketService* service, GSocketConnection* connectio
     (void)user_data;
     GInputStream* in   = g_io_stream_get_input_stream(G_IO_STREAM(connection));
     GOutputStream* out = g_io_stream_get_output_stream(G_IO_STREAM(connection));
+    // Reading and writing wait for the client. Give up after 5 s, so one slow
+    // client can't hold up the whole app.
+    g_socket_set_timeout(g_socket_connection_get_socket(connection), 5);
     gchar buffer[MAX_REQUEST];
     gsize total = 0, header_length = 0;
     glong content_length = 0;
@@ -197,10 +222,12 @@ static gboolean on_request(GSocketService* service, GSocketConnection* connectio
         return TRUE;
     }
 
-    // "GET /local/iot_api/api/readings HTTP/1.1": match on the end of the path.
+    // "GET /local/iot_api/api/readings HTTP/1.1": match on the end of the path,
+    // without a query string such as "?x=1".
     g_auto(GStrv) parts    = g_strsplit(buffer, " ", 3);
     const char* method     = parts[0];
-    const char* path       = parts[1] ? parts[1] : "";
+    g_auto(GStrv) url      = g_strsplit(parts[1] ? parts[1] : "", "?", 2);
+    const char* path       = url[0] ? url[0] : "";
     g_autofree gchar* body = g_strndup(buffer + header_length, total - header_length);
 
     if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/events")) {
@@ -215,6 +242,11 @@ static gboolean on_request(GSocketService* service, GSocketConnection* connectio
         send_settings(out);
     } else if (g_str_equal(method, "PUT") && g_str_has_suffix(path, "/settings")) {
         change_settings(out, body);
+    } else if (g_str_has_suffix(path, "/settings")) {
+        respond_with(out, "405 Method Not Allowed", "Allow: GET, PUT\r\n",
+                     "{\"error\":\"use GET or PUT\"}");
+    } else if (g_str_has_suffix(path, "/readings") || g_str_has_suffix(path, "/events")) {
+        respond_with(out, "405 Method Not Allowed", "Allow: GET\r\n", "{\"error\":\"use GET\"}");
     } else {
         respond(out, "404 Not Found", "{\"error\":\"not found\"}");
     }
@@ -250,7 +282,8 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Runs on axparameter's own thread: only schedule the work (Foundations 2).
+// Runs inside axparameter, which must not be called from here: only schedule
+// the work (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     (void)name;
     (void)value;
@@ -290,6 +323,7 @@ int main(void) {
     g_signal_connect(service, "incoming", G_CALLBACK(on_request), NULL);
     g_socket_service_start(service);
     syslog(LOG_INFO, "REST API listening on 127.0.0.1:%d", PORT);
+    g_timeout_add_seconds(15, on_ping, NULL);
 
     GMainLoop* loop = g_main_loop_new(NULL, FALSE);
     g_unix_signal_add(SIGTERM, on_signal, loop);

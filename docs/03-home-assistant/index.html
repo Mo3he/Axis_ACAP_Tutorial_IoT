@@ -11,7 +11,7 @@
   <meta property="og:title" content="Home Assistant | IoT">
   <meta property="og:description" content="Make the camera and its sensors appear in Home Assistant by themselves, with MQTT discovery, and build the messages with the Jansson JSON library.">
   <link rel="stylesheet" href="../assets/base.css?v=5c3c55c884">
-  <link rel="stylesheet" href="../assets/tutorial.css?v=ef2a1b300c">
+  <link rel="stylesheet" href="../assets/tutorial.css?v=c05c54e62e">
 </head>
 <body>
   <div class="top"><div class="wrap">
@@ -52,7 +52,7 @@
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>homeassistant/device/accc8e012345/config</code></pre></div>
 <p><code>accc8e012345</code> stands for the camera&#39;s network (MAC) address, which never changes, so Home Assistant recognizes the camera after a restart. The message describes three sensors, and tells Home Assistant to take their values from <code>camera1/readings</code>, and whether the camera is online from <code>camera1/status</code>.</p>
 <h2 id="run-home-assistant"><a class="anchor" href="#run-home-assistant" aria-hidden="true">#</a>Run Home Assistant</h2>
-<p>If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker.</p>
+<p>If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. It must be recent enough to take one discovery message for a whole device; this lesson was tested with Home Assistant 2026.11.</p>
 <p>Otherwise, run Home Assistant next to your broker, in a container:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mkdir -p ~/acap/homeassistant
 docker run -d --name homeassistant -p 8123:8123 -v ~/acap/homeassistant:/config \
@@ -72,7 +72,7 @@ docker run -d --name homeassistant -p 8123:8123 -v ~/acap/homeassistant:/config 
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_mqtt
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-cam.sh install build/IoT_3_Home_Assistant_1_0_0_aarch64.eap
+cam.sh install build/IoT_3_Home_Assistant_1_0_1_aarch64.eap
 cam.sh start iot_ha
 cam.sh set iot_ha Username camera
 cam.sh set iot_ha Password camera-pass
@@ -81,7 +81,7 @@ cam.sh set iot_ha BrokerHost 192.168.1.20</code></pre></div>
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_mqtt&quot;
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_3_Home_Assistant_1_0_0_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_3_Home_Assistant_1_0_1_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_ha&quot;
@@ -91,8 +91,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-c
   --data-urlencode root.iot_ha.BrokerHost=192.168.1.20</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>As in lesson 2, the first settings can take a minute or two to arrive after an install. The app&#39;s log:</p>
-<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_ha[3479263]: Settings: BrokerHost=&#39;192.168.2.14&#39; BrokerPort=1883 Username=&#39;camera&#39; DeviceName=&#39;Axis camera&#39; TopicPrefix=&#39;camera1&#39; IntervalSeconds=10
-iot_ha[3479263]: Connected to tcp://192.168.2.14:1883
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_ha[3479263]: Settings: BrokerHost=&#39;192.168.1.20&#39; BrokerPort=1883 Username=&#39;camera&#39; DeviceName=&#39;Axis camera&#39; TopicPrefix=&#39;camera1&#39; IntervalSeconds=10
+iot_ha[3479263]: Connected to tcp://192.168.1.20:1883
 iot_ha[3479263]: Published discovery for &#39;Axis camera&#39; to homeassistant/device/accc8e012345/config
 iot_ha[3479263]: Published camera1/readings {&quot;temperature&quot;:52.0,&quot;cpu_load&quot;:1.0,&quot;memory&quot;:86}
 iot_ha[3479263]: Published camera1/readings {&quot;temperature&quot;:53.0,&quot;cpu_load&quot;:1.15,&quot;memory&quot;:86}</code></pre></div>
@@ -172,7 +172,7 @@ json_decref(readings);</code></pre></div>
 <p>The result, formatted:</p>
 <div class="code"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>{
   &quot;device&quot;: { &quot;identifiers&quot;: [&quot;axis_accc8e012345&quot;], &quot;name&quot;: &quot;Axis camera&quot;, &quot;manufacturer&quot;: &quot;Axis Communications&quot; },
-  &quot;origin&quot;: { &quot;name&quot;: &quot;iot_ha&quot;, &quot;sw_version&quot;: &quot;1.0.0&quot; },
+  &quot;origin&quot;: { &quot;name&quot;: &quot;iot_ha&quot;, &quot;sw_version&quot;: &quot;1.0.1&quot; },
   &quot;state_topic&quot;: &quot;camera1/readings&quot;,
   &quot;availability_topic&quot;: &quot;camera1/status&quot;,
   &quot;qos&quot;: 1,
@@ -199,6 +199,8 @@ json_decref(readings);</code></pre></div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary>No device appears in Home Assistant</summary><p>Check that the MQTT integration in Home Assistant is connected to the same broker as the app, and that the app&#39;s log says <code>Published&nbsp;discovery</code>. Subscribe to <code>homeassistant/#</code> with <code>mosquitto_sub</code> to see whether the message reached the broker.</p>
+</details><details>
+<summary>Home Assistant can't connect to the broker</summary><p>Check the address, port, user name and password in the MQTT integration. If your computer&#39;s address doesn&#39;t work from inside the Home Assistant container, try <code>host.docker.internal</code> (Docker Desktop) or <code>host.containers.internal</code> (Podman) as the broker: both mean &quot;the computer this container runs on&quot;.</p>
 </details><details>
 <summary>The sensors show <b>Unavailable</b></summary><p><code>camera1/status</code> isn&#39;t <code>online</code>: the app isn&#39;t connected. Check its log.</p>
 </details><details>

@@ -32,6 +32,7 @@ typedef struct {
     int interval;
     guint publish_timer;
     guint retry_timer;
+    guint generation;  // counts clients, so a late report from an old one is ignored
     gint apply_pending;
 } App;
 
@@ -83,10 +84,10 @@ static gboolean publish(const char* subtopic, const char* payload, gboolean reta
     return TRUE;
 }
 
-// Called on the main loop when Paho reports a lost connection.
+// Called on the main loop when Paho reports a lost connection. The report
+// may come from a client that has been replaced since: then ignore it.
 static gboolean on_lost(gpointer user_data) {
-    (void)user_data;
-    if (app.connected) {
+    if (GPOINTER_TO_UINT(user_data) == app.generation && app.connected) {
         app.connected = FALSE;
         syslog(LOG_WARNING, "Lost the connection to the broker, retrying every %d s",
                RETRY_SECONDS);
@@ -98,9 +99,8 @@ static gboolean on_lost(gpointer user_data) {
 // Paho's callbacks run on Paho's own thread: only hand the work to the main
 // loop, like the axparameter callback in Foundations lesson 2.
 static void connection_lost(void* context, char* cause) {
-    (void)context;
     (void)cause;
-    g_idle_add(on_lost, NULL);
+    g_idle_add(on_lost, context);  // context: the client's generation
 }
 
 static int message_arrived(void* context, char* topic, int length, MQTTClient_message* message) {
@@ -191,7 +191,9 @@ static void start_client(void) {
         app.client = NULL;
         return;
     }
-    MQTTClient_setCallbacks(app.client, NULL, connection_lost, message_arrived, NULL);
+    app.generation++;
+    MQTTClient_setCallbacks(app.client, GUINT_TO_POINTER(app.generation), connection_lost,
+                            message_arrived, NULL);
     try_connect(NULL);
 }
 
@@ -265,7 +267,8 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Runs on axparameter's own thread: only schedule the work (Foundations 2).
+// Runs inside axparameter, which must not be called from here: only schedule
+// the work (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     (void)name;
     (void)value;

@@ -163,7 +163,8 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Runs on axparameter's own thread: only schedule the work (Foundations 2).
+// Runs inside axparameter, which must not be called from here: only schedule
+// the work (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     (void)name;
     (void)value;
