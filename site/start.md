@@ -20,7 +20,7 @@ Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 fi
 
 The broker and Home Assistant run in Docker or Podman on your computer, next to the build tools. If you already run them, you can use yours instead.
 
-Any Axis camera with AXIS OS 12.10 up to 13 works, and AXIS OS 11.11 too. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use `https://` and `-k` in the `curl` commands, as [Foundations lesson 0](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) explains.
+Any Axis camera with AXIS OS 11.11 up to 13 works. If your camera only accepts HTTPS, as new AXIS OS 13 cameras do, use `https://` and `-k` in the `curl` commands, as [Foundations lesson 0](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) explains.
 
 ## MQTT or HTTP?
 
