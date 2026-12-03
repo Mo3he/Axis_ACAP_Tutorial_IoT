@@ -1,5 +1,9 @@
 # Changelog
 
+## Documentation updates, AXIS OS 11, December 2026
+
+- Every lesson also works on AXIS OS 11.11, tested on an AXIS P1467-LE (ARTPEC-8). The "what you need" lists and the tested cameras say so.
+
 ## AI assistants, December 2026
 
 - Every lesson ends with a new *Build it with AI* section: prompts to understand the app, change it (one of the *Try it yourself* exercises) and debug it, and what to check. Each *change* prompt was run with GitHub Copilot, built, and tested on a camera; the sections say what we saw, including the assistant's mistakes.
