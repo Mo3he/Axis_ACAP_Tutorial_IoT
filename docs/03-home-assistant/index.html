@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">IoT</a>
-      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li class="current"><a href="../03-home-assistant/" aria-current="page"><span class="num">3</span>Home Assistant</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#run-home-assistant">Run Home Assistant</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
+      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li class="current"><a href="../03-home-assistant/" aria-current="page"><span class="num">3</span>Home Assistant</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#run-home-assistant">Run Home Assistant</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -196,6 +196,22 @@ json_decref(readings);</code></pre></div>
 <li><strong>A second camera.</strong> Install the app on another camera, with <code>TopicPrefix</code> <code>camera2</code>. It appears as its own device, because its network address differs.</li>
 <li><strong>Remove it.</strong> Publish an empty retained message to the discovery topic: <code>docker exec mosquitto mosquitto_pub -u camera -P camera-pass -r -t homeassistant/device/&lt;id&gt;/config -n</code>. The device disappears from Home Assistant.</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>What does lessons/03-home-assistant/app/main.c publish so that Home Assistant creates the device and its sensors by itself?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/03-home-assistant, add the camera&#39;s uptime in seconds to the readings, and a fourth Home Assistant sensor for it with device_class duration and unit s. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The discovery message is built with Jansson, like the rest, and the new sensor&#39;s <code>value_template</code> reads the field the readings message really contains.</li>
+<li>If the uptime can&#39;t be read, the other readings are still sent. In our tests the assistant skipped the whole message instead.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Home Assistant shows the Uptime sensor as Unavailable. Here is the readings message from mosquitto_sub:
+&lt;paste the message&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> The discovery message got the new sensor with <code>&quot;device_class&quot;:&quot;duration&quot;</code>, and the readings included the uptime.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary>No device appears in Home Assistant</summary><p>Check that the MQTT integration in Home Assistant is connected to the same broker as the app, and that the app&#39;s log says <code>Published&nbsp;discovery</code>. Subscribe to <code>homeassistant/#</code> with <code>mosquitto_sub</code> to see whether the message reached the broker.</p>

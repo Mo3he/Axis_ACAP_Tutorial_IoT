@@ -203,6 +203,37 @@ The camera saves it, so it's kept after a restart, and shows it in the app's set
 3. **The camera's own subscriptions.** Under **System -> MQTT -> MQTT subscriptions**, the camera can also turn MQTT messages into events, without an app. Compare it with this lesson: when is an app worth it?
 4. **Remember the alarm.** The alarm is off after a restart. Keep it in a setting, like the interval, so it survives.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+Follow a press of the Alarm switch in Home Assistant through lessons/04-commands/app/main.c until the camera's event changes. Which thread runs each step?
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/04-commands, make the app ignore a message on the interval command topic that isn't a whole number, and log a warning instead. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- An MQTT message isn't a C string: it has a length and no closing zero. The check uses that length.
+- Test it the way the exercise says, with `mosquitto_pub` and a word instead of a number, then with a number.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+Sending 15 to camera1/set/interval is now rejected too:
+<paste the mosquitto_pub command and the app's log>
+```
+
+> [!NOTE]
+> **What we saw.** With `abc` the app logged `Ignoring interval command: value is not a whole number`; with `15` it changed the interval.
+
 ## If something goes wrong
 
 <details>

@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">IoT</a>
-      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li class="current"><a href="../04-commands/" aria-current="page"><span class="num">4</span>Commands from Home Assistant</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#make-a-rule-show-the-alarm-on-the-video">Make a rule: show the alarm on the video</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
+      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li class="current"><a href="../04-commands/" aria-current="page"><span class="num">4</span>Commands from Home Assistant</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#make-a-rule-show-the-alarm-on-the-video">Make a rule: show the alarm on the video</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -191,6 +191,22 @@ camera1/alarm OFF</code></pre></div>
 <li><strong>The camera&#39;s own subscriptions.</strong> Under <strong>System -&gt; MQTT -&gt; MQTT subscriptions</strong>, the camera can also turn MQTT messages into events, without an app. Compare it with this lesson: when is an app worth it?</li>
 <li><strong>Remember the alarm.</strong> The alarm is off after a restart. Keep it in a setting, like the interval, so it survives.</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Follow a press of the Alarm switch in Home Assistant through lessons/04-commands/app/main.c until the camera&#39;s event changes. Which thread runs each step?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/04-commands, make the app ignore a message on the interval command topic that isn&#39;t a whole number, and log a warning instead. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>An MQTT message isn&#39;t a C string: it has a length and no closing zero. The check uses that length.</li>
+<li>Test it the way the exercise says, with <code>mosquitto_pub</code> and a word instead of a number, then with a number.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Sending 15 to camera1/set/interval is now rejected too:
+&lt;paste the mosquitto_pub command and the app&#39;s log&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> With <code>abc</code> the app logged <code>Ignoring interval command: value is not a whole number</code>; with <code>15</code> it changed the interval.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary>The controls appear, but nothing happens when you use them</summary><p>Check the log for <code>Listening for commands on camera1/set/#</code>. Watch <code>camera1/set/#</code> with <code>mosquitto_sub</code>: if Home Assistant&#39;s commands don&#39;t arrive there, check its MQTT integration.</p>

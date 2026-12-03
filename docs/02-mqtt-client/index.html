@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">IoT</a>
-      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li class="current"><a href="../02-mqtt-client/" aria-current="page"><span class="num">2</span>Your own MQTT client</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-build-works-adding-a-library">How the build works: adding a library</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
+      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li class="current"><a href="../02-mqtt-client/" aria-current="page"><span class="num">2</span>Your own MQTT client</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-build-works-adding-a-library">How the build works: adding a library</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -204,6 +204,22 @@ opts.will      = &amp;will;</code></pre></div>
 <li><strong>Pull the plug.</strong> Unplug the camera&#39;s network cable, and watch <code>camera1/status</code> in the second terminal. How long until <code>offline</code> arrives?</li>
 <li><strong>Encrypted.</strong> Build Paho with <code>PAHO_WITH_SSL=TRUE</code>, link <code>libpaho-mqtt3cs.a</code> and the SDK&#39;s OpenSSL (<code>pkg-config</code> package <code>openssl</code>), and connect to <code>ssl://</code> on port 8883. You&#39;ll need a broker with a certificate.</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>Explain how lessons/02-mqtt-client/app/main.c connects to the broker, what happens when the broker goes away, and where the offline status message comes from.</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/02-mqtt-client, also publish each reading on its own topic, such as camera1/temperature, with just the number as the message. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>Each value is read once per round and used for both the JSON and the single topics, so they always agree.</li>
+<li>Publishing still happens on the main loop, not in a Paho callback.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>mosquitto_sub shows the JSON message but not the new topics:
+&lt;paste what mosquitto_sub prints, and the app&#39;s log&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> On our camera the broker got <code>camera1/temperature&nbsp;53.0</code>, <code>camera1/cpu_load&nbsp;1.47</code> and <code>camera1/memory&nbsp;76</code> next to the JSON message.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>Could not connect ... not authorized (check Username and Password)</code></summary><p>The broker refused the login. Check <code>Username</code> and <code>Password</code> against the user you made with <code>mosquitto_passwd</code> in lesson 1.</p>

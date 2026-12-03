@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">IoT</a>
-      <ol><li class="current"><a href="../01-events-mqtt/" aria-current="page"><span class="num">1</span>Events over MQTT</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#1-run-a-broker-on-your-computer">1. Run a broker on your computer</a></li><li><a href="#2-build-install-and-run-the-app">2. Build, install and run the app</a></li><li><a href="#3-connect-the-camera-to-the-broker">3. Connect the camera to the broker</a></li><li><a href="#4-publish-the-apps-events">4. Publish the app&#39;s events</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
+      <ol><li class="current"><a href="../01-events-mqtt/" aria-current="page"><span class="num">1</span>Events over MQTT</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#1-run-a-broker-on-your-computer">1. Run a broker on your computer</a></li><li><a href="#2-build-install-and-run-the-app">2. Build, install and run the app</a></li><li><a href="#3-connect-the-camera-to-the-broker">3. Connect the camera to the broker</a></li><li><a href="#4-publish-the-apps-events">4. Publish the app&#39;s events</a></li><li><a href="#what-you-should-see">What you should see</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li><a href="../05-rest-api/"><span class="num">5</span>REST API and live dashboard</a></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -273,6 +273,22 @@ if (hot != app-&gt;hot) {
 <li><strong>Your own topic prefix.</strong> In the <strong>MQTT publication</strong> tab, turn off <strong>Use default topic prefix</strong> and set your own, such as <code>office/camera1</code>. How do the topics change?</li>
 <li><strong>A rule instead.</strong> In <strong>System -&gt; Events</strong>, make a rule that runs while <strong>Hot</strong> is on and sends an MQTT message with the action <strong>Send MQTT publish message</strong>. That&#39;s a third way to publish: from a rule, with your own topic and text.</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>lessons/01-events-mqtt/app/main.c sends events but has no MQTT code at all. How do its readings end up on the MQTT broker?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 2 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/01-events-mqtt, add an Uptime data field to the event: the camera&#39;s uptime in seconds, from /proc/uptime. Add it to the declaration too. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The field has the same name and type where it&#39;s declared and where it&#39;s sent.</li>
+<li>Event values arrive on MQTT as text. A floating-point value shows up as <code>43200.000000</code>; a whole number of seconds, <code>AX_VALUE_TYPE_INT</code>, is easier to read.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The MQTT messages don&#39;t contain Uptime. Here is one message from mosquitto_sub, and the app&#39;s log:
+&lt;paste the message and log lines&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> Copilot sent Uptime as a floating-point value; after the update the camera&#39;s event list showed the new Uptime field.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary>The camera's MQTT status never says <b>Connected</b></summary><p>The camera can&#39;t reach the broker. Check the address: it must be your computer&#39;s address on the network, not <code>localhost</code>. Check that the broker runs (<code>docker&nbsp;ps</code> shows <code>mosquitto</code>). If your computer has a firewall, allow incoming connections on port 1883; on Windows and macOS you may get a question about it the first time.</p>

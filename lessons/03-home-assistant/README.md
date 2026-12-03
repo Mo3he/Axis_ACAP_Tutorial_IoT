@@ -190,6 +190,37 @@ To see the message yourself, subscribe to it: `docker exec mosquitto mosquitto_s
 3. **A second camera.** Install the app on another camera, with `TopicPrefix` `camera2`. It appears as its own device, because its network address differs.
 4. **Remove it.** Publish an empty retained message to the discovery topic: `docker exec mosquitto mosquitto_pub -u camera -P camera-pass -r -t homeassistant/device/<id>/config -n`. The device disappears from Home Assistant.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+What does lessons/03-home-assistant/app/main.c publish so that Home Assistant creates the device and its sensors by itself?
+```
+
+**Change it.** This is exercise 2 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/03-home-assistant, add the camera's uptime in seconds to the readings, and a fourth Home Assistant sensor for it with device_class duration and unit s. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The discovery message is built with Jansson, like the rest, and the new sensor's `value_template` reads the field the readings message really contains.
+- If the uptime can't be read, the other readings are still sent. In our tests the assistant skipped the whole message instead.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+Home Assistant shows the Uptime sensor as Unavailable. Here is the readings message from mosquitto_sub:
+<paste the message>
+```
+
+> [!NOTE]
+> **What we saw.** The discovery message got the new sensor with `"device_class":"duration"`, and the readings included the uptime.
+
 ## If something goes wrong
 
 <details>

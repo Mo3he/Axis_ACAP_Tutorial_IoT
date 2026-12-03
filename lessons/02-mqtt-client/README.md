@@ -270,6 +270,37 @@ Everything else, connecting, publishing and the settings, runs on the main loop,
 3. **Pull the plug.** Unplug the camera's network cable, and watch `camera1/status` in the second terminal. How long until `offline` arrives?
 4. **Encrypted.** Build Paho with `PAHO_WITH_SSL=TRUE`, link `libpaho-mqtt3cs.a` and the SDK's OpenSSL (`pkg-config` package `openssl`), and connect to `ssl://` on port 8883. You'll need a broker with a certificate.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+Explain how lessons/02-mqtt-client/app/main.c connects to the broker, what happens when the broker goes away, and where the offline status message comes from.
+```
+
+**Change it.** This is exercise 2 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/02-mqtt-client, also publish each reading on its own topic, such as camera1/temperature, with just the number as the message. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- Each value is read once per round and used for both the JSON and the single topics, so they always agree.
+- Publishing still happens on the main loop, not in a Paho callback.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+mosquitto_sub shows the JSON message but not the new topics:
+<paste what mosquitto_sub prints, and the app's log>
+```
+
+> [!NOTE]
+> **What we saw.** On our camera the broker got `camera1/temperature 53.0`, `camera1/cpu_load 1.47` and `camera1/memory 76` next to the JSON message.
+
 ## If something goes wrong
 
 <details>

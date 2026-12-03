@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">IoT</a>
-      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li class="current"><a href="../05-rest-api/" aria-current="page"><span class="num">5</span>REST API and live dashboard</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#use-the-api">Use the API</a></li><li><a href="#open-the-dashboard">Open the dashboard</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li class="current"><a href="../05-rest-api/" aria-current="page"><span class="num">5</span>REST API and live dashboard</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#use-the-api">Use the API</a></li><li><a href="#open-the-dashboard">Open the dashboard</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -181,6 +181,22 @@ events.onerror = () =&gt; {
 <li><strong>Into Home Assistant.</strong> Home Assistant can poll a REST API too: look up its <strong>RESTful Sensor</strong>. How does that compare with lesson 3?</li>
 <li><strong>For viewers.</strong> Change <code>&quot;access&quot;</code> in the manifest&#39;s <code>reverseProxy</code> to <code>&quot;viewer&quot;</code>. Who can open the dashboard now, and who can change the interval? Is that what you want?</li>
 </ol>
+<h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
+<p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.</p>
+<p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>How does lessons/05-rest-api serve its dashboard and API behind the camera&#39;s login? What does reverseProxy in the manifest do?</code></pre></div>
+<p><strong>Change it.</strong> This is exercise 1 from <em>Try it yourself</em>. In <strong>Agent</strong> mode:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>In lessons/05-rest-api, add GET api/uptime, which answers {&quot;uptime&quot;: &lt;seconds&gt;} with the camera&#39;s uptime. Then build the lesson with ./build.sh and fix any errors.</code></pre></div>
+<p><strong>Check its work</strong> before you keep it:</p>
+<ul>
+<li>The answer is built with Jansson, and other methods on the new path get 405, like the existing ones.</li>
+<li>Test it through the camera, with the same login as the dashboard: <code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; &quot;http://$CAM/local/iot_api/api/uptime&quot;</code>.</li>
+</ul>
+<p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The new path answers 404 through the camera:
+&lt;paste the curl command and its output, and the app&#39;s log&gt;</code></pre></div>
+<div class="callout note"><strong>Note</strong><p><strong>What we saw.</strong> On our camera <code>api/uptime</code> answered <code>{&quot;uptime&quot;:438125}</code>, and a POST got 405.</p>
+</div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
 <summary><code>curl</code> prints the events in bursts, not one at a time</summary><p>Add <code>-N</code>: without it, <code>curl</code> collects output before printing it.</p>

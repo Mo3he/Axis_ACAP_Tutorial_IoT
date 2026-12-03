@@ -218,6 +218,37 @@ The paths have no leading `/`, so `api/events` is relative to the page: `/local/
 3. **Into Home Assistant.** Home Assistant can poll a REST API too: look up its **RESTful Sensor**. How does that compare with lesson 3?
 4. **For viewers.** Change `"access"` in the manifest's `reverseProxy` to `"viewer"`. Who can open the dashboard now, and who can change the interval? Is that what you want?
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+How does lessons/05-rest-api serve its dashboard and API behind the camera's login? What does reverseProxy in the manifest do?
+```
+
+**Change it.** This is exercise 1 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/05-rest-api, add GET api/uptime, which answers {"uptime": <seconds>} with the camera's uptime. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The answer is built with Jansson, and other methods on the new path get 405, like the existing ones.
+- Test it through the camera, with the same login as the dashboard: `curl --anyauth -u "$CAM_USER:$CAM_PASS" "http://$CAM/local/iot_api/api/uptime"`.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The new path answers 404 through the camera:
+<paste the curl command and its output, and the app's log>
+```
+
+> [!NOTE]
+> **What we saw.** On our camera `api/uptime` answered `{"uptime":438125}`, and a POST got 405.
+
 ## If something goes wrong
 
 <details>

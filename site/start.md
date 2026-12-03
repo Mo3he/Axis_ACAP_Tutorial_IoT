@@ -16,7 +16,7 @@ Every app works with the same data, the camera's temperature, CPU load and memor
 
 ## Before you start
 
-Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, is recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events. Lesson 5 also builds on Foundations lesson 4, the web page.
+Do [Foundations lessons](https://axis.mohome.net/Axis_ACAP_Tutorials/) 0 to 3 first (lesson 5, debugging, and lesson 6, coding with an AI assistant, are recommended too). This track uses the same computer setup, `build.sh`, `cam.sh` and `camera.env`, and builds on settings and events. Lesson 5 also builds on Foundations lesson 4, the web page.
 
 The broker and Home Assistant run in Docker or Podman on your computer, next to the build tools. If you already run them, you can use yours instead.
 

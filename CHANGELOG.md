@@ -1,5 +1,10 @@
 # Changelog
 
+## AI assistants, December 2026
+
+- Every lesson ends with a new *Build it with AI* section: prompts to understand the app, change it (one of the *Try it yourself* exercises) and debug it, and what to check. Each *change* prompt was run with GitHub Copilot, built, and tested on a camera; the sections say what we saw, including the assistant's mistakes.
+- New `AGENTS.md` tells AI assistants how the lessons build and run, where the real APIs are, and to keep changes small. `tools/sdk-headers.sh` copies the SDK's header files into `.sdk/` for code completion, and `.vscode/` has tasks to build, install, start and read the log. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) explains them.
+
 ## 1.0.1
 
 - Lessons 2 to 4 (1.0.1): a late "connection lost" report from a replaced MQTT client no longer drops the new connection. Lessons 3 and 4 log a clear error instead of crashing when `DeviceName` can't be put in JSON.

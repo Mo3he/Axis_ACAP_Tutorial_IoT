@@ -289,6 +289,37 @@ The camera may report one setting change more than once. `apply_settings()` comp
 3. **Your own topic prefix.** In the **MQTT publication** tab, turn off **Use default topic prefix** and set your own, such as `office/camera1`. How do the topics change?
 4. **A rule instead.** In **System -> Events**, make a rule that runs while **Hot** is on and sends an MQTT message with the action **Send MQTT publish message**. That's a third way to publish: from a rule, with your own topic and text.
 
+## Build it with AI
+
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does. Do the exercise yourself first, then try it with the assistant and compare.
+
+**Understand it.** In **Ask** mode:
+
+```text
+lessons/01-events-mqtt/app/main.c sends events but has no MQTT code at all. How do its readings end up on the MQTT broker?
+```
+
+**Change it.** This is exercise 2 from *Try it yourself*. In **Agent** mode:
+
+```text
+In lessons/01-events-mqtt, add an Uptime data field to the event: the camera's uptime in seconds, from /proc/uptime. Add it to the declaration too. Then build the lesson with ./build.sh and fix any errors.
+```
+
+**Check its work** before you keep it:
+
+- The field has the same name and type where it's declared and where it's sent.
+- Event values arrive on MQTT as text. A floating-point value arrives with six decimals; for a whole number of seconds, ask for `AX_VALUE_TYPE_INT`.
+
+**When it goes wrong**, paste the exact lines, not a description of them:
+
+```text
+The MQTT messages don't contain Uptime. Here is one message from mosquitto_sub, and the app's log:
+<paste the message and log lines>
+```
+
+> [!NOTE]
+> **What we saw.** Copilot sent Uptime as a floating-point value; after the update the camera's event list showed the new Uptime field.
+
 ## If something goes wrong
 
 <details>
