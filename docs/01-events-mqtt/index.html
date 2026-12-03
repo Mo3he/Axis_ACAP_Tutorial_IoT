@@ -282,7 +282,7 @@ if (hot != app-&gt;hot) {
 <p><strong>Check its work</strong> before you keep it:</p>
 <ul>
 <li>The field has the same name and type where it&#39;s declared and where it&#39;s sent.</li>
-<li>Event values arrive on MQTT as text. A floating-point value shows up as <code>43200.000000</code>; a whole number of seconds, <code>AX_VALUE_TYPE_INT</code>, is easier to read.</li>
+<li>Event values arrive on MQTT as text. A floating-point value arrives with six decimals; for a whole number of seconds, ask for <code>AX_VALUE_TYPE_INT</code>.</li>
 </ul>
 <p><strong>When it goes wrong</strong>, paste the exact lines, not a description of them:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>The MQTT messages don&#39;t contain Uptime. Here is one message from mosquitto_sub, and the app&#39;s log:
