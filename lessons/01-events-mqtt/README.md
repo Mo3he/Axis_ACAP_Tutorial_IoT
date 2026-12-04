@@ -88,7 +88,7 @@ The examples use `192.168.1.20`; use yours.
 In your first terminal, load your camera settings, get this track's code next to the Foundations in `~/acap`, and build the lesson:
 
 ```sh
-source ~/acap/Axis_ACAP_Tutorials/camera.env
+. ~/acap/Axis_ACAP_Tutorials/camera.env
 ```
 
 <!-- tabs:install -->

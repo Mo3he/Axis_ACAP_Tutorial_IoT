@@ -146,7 +146,7 @@ docker run -d --name mosquitto -p 1883:1883 \
 <p>The examples use <code>192.168.1.20</code>; use yours.</p>
 <h2 id="2-build-install-and-run-the-app"><a class="anchor" href="#2-build-install-and-run-the-app" aria-hidden="true">#</a>2. Build, install and run the app</h2>
 <p>In your first terminal, load your camera settings, get this track&#39;s code next to the Foundations in <code>~/acap</code>, and build the lesson:</p>
-<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>source ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
+<div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>. ~/acap/Axis_ACAP_Tutorials/camera.env</code></pre></div>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT.git
 cd Axis_ACAP_Tutorial_IoT/lessons/01-events-mqtt
