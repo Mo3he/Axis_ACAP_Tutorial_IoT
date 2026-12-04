@@ -272,6 +272,12 @@ Another app uses port 2305. Change `PORT` in `main.c` and `target` in the manife
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`web-server`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/web-server): a web server behind the camera's reverse proxy.
+
 ## Next
 
 You've completed the IoT track: the camera publishes over MQTT, appears in Home Assistant, takes commands, and serves its own API. Combine them: the [computer vision track](https://axis.mohome.net/Axis_ACAP_Tutorial_CV/) can detect objects; send what it finds to Home Assistant, and let it act.

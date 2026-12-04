@@ -37,7 +37,7 @@
   <main class="wrap lesson">
     <aside class="lesson-nav" aria-label="Lessons">
       <a class="track-home" href=".././">IoT</a>
-      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li class="current"><a href="../05-rest-api/" aria-current="page"><span class="num">5</span>REST API and live dashboard</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#use-the-api">Use the API</a></li><li><a href="#open-the-dashboard">Open the dashboard</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#next">Next</a></li></ol></li></ol>
+      <ol><li><a href="../01-events-mqtt/"><span class="num">1</span>Events over MQTT</a></li><li><a href="../02-mqtt-client/"><span class="num">2</span>Your own MQTT client</a></li><li><a href="../03-home-assistant/"><span class="num">3</span>Home Assistant</a></li><li><a href="../04-commands/"><span class="num">4</span>Commands from Home Assistant</a></li><li class="current"><a href="../05-rest-api/" aria-current="page"><span class="num">5</span>REST API and live dashboard</a><ol class="toc"><li><a href="#what-youll-learn">What you&#39;ll learn</a></li><li><a href="#the-idea">The idea</a></li><li><a href="#build-install-and-run">Build, install and run</a></li><li><a href="#use-the-api">Use the API</a></li><li><a href="#open-the-dashboard">Open the dashboard</a></li><li><a href="#how-the-code-works">How the code works</a></li><li><a href="#try-it-yourself">Try it yourself</a></li><li><a href="#build-it-with-ai">Build it with AI</a></li><li><a href="#if-something-goes-wrong">If something goes wrong</a></li><li><a href="#axiss-examples">Axis&#39;s examples</a></li><li><a href="#next">Next</a></li></ol></li></ol>
     </aside>
     <article class="prose">
 <h2 id="what-youll-learn"><a class="anchor" href="#what-youll-learn" aria-hidden="true">#</a>What you&#39;ll learn</h2>
@@ -204,7 +204,12 @@ events.onerror = () =&gt; {
 <summary><code>404 Not Found</code> from the camera, not from the app</summary><p>The path must start with <code>/local/iot_api/api/</code>, and the app must run. Check <code>cam.sh&nbsp;logs&nbsp;iot_api</code> for <code>REST&nbsp;API&nbsp;listening</code>.</p>
 </details><details>
 <summary><code>Could not listen on 127.0.0.1:2305</code></summary><p>Another app uses port 2305. Change <code>PORT</code> in <code>main.c</code> and <code>target</code> in the manifest to another free port, such as 2306, and build again.</p>
-</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<p>Axis&#39;s own example code for the same thing, to compare with:</p>
+<ul>
+<li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/web-server" target="_blank" rel="noopener"><code>web-server</code></a>: a web server behind the camera&#39;s reverse proxy.</li>
+</ul>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>You&#39;ve completed the IoT track: the camera publishes over MQTT, appears in Home Assistant, takes commands, and serves its own API. Combine them: the <a href="https://axis.mohome.net/Axis_ACAP_Tutorial_CV/">computer vision track</a> can detect objects; send what it finds to Home Assistant, and let it act.</p>
 
       <nav class="pager" aria-label="Lesson navigation">

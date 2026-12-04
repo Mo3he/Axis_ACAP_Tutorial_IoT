@@ -350,6 +350,12 @@ The broker can't read the password file. Run the `mosquitto_passwd` command agai
 
 </details>
 
+## Axis's examples
+
+Axis's own example code for the same thing, to compare with:
+
+- [`axevent`](https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent): sending events.
+
 ## Next
 
 The camera's client is quick to set up, but it decides the topics and the message format. In [lesson 2](../02-mqtt-client/README.md) the app gets its **own** MQTT client, and sends exactly the messages you want.
