@@ -26,10 +26,19 @@ RUN . /opt/axis/acapsdk/environment-setup* && \
     cmake --build paho-build -j "$(nproc)" && \
     cmake --install paho-build
 
-# 2. Build the app, as in every lesson. Paho's license goes into the package.
+# 2. Build the app, as in every lesson. The camera shows the package's
+#    LICENSE file, so Paho's notice and license are added to it, after the
+#    app's own license.
 WORKDIR /opt/app
 COPY app/ ./
-RUN cp "/opt/build/paho.mqtt.c-${PAHO_VERSION}/edl-v10" LICENSE-paho.txt
+RUN src="/opt/build/paho.mqtt.c-${PAHO_VERSION}" && \
+    { cat LICENSE; \
+      printf '\n\n==== Third-party software in this package ====\n\n'; \
+      printf 'Eclipse Paho MQTT C %s, linked into the app.\n' "$PAHO_VERSION"; \
+      printf 'Source: https://github.com/eclipse-paho/paho.mqtt.c/tree/v%s\n' "$PAHO_VERSION"; \
+      printf 'License: Eclipse Distribution License 1.0, below.\n\n'; \
+      cat "$src/NOTICE"; echo; cat "$src/edl-v10"; } > LICENSE.full && \
+    mv LICENSE.full LICENSE
 # The manifest has placeholder vendor details. Set your own with
 # VENDOR="Your Company" VENDOR_ID=<your Developer Mode vendorId> ./build.sh
 ARG VENDOR
@@ -40,4 +49,4 @@ RUN if [ -n "$VENDOR" ]; then \
     if [ -n "$VENDOR_ID" ]; then \
         jq --arg id "$VENDOR_ID" '.acapPackageConf.setup.vendorId = $id' manifest.json > m.tmp && mv m.tmp manifest.json; \
     fi
-RUN . /opt/axis/acapsdk/environment-setup* && acap-build . -a LICENSE-paho.txt
+RUN . /opt/axis/acapsdk/environment-setup* && acap-build .

@@ -77,13 +77,13 @@
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_events
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client
 ./build.sh
-cam.sh install build/IoT_2_MQTT_1_0_1_aarch64.eap
+cam.sh install build/IoT_2_MQTT_1_0_2_aarch64.eap
 cam.sh start iot_mqtt</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_events&quot;
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_2_MQTT_1_0_1_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_2_MQTT_1_0_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_mqtt&quot;</code></pre></div>
@@ -158,9 +158,13 @@ CFLAGS += -Wall -Wextra -Werror -I$(PAHO)/include $(shell pkg-config --cflags $(
 LDLIBS += $(PAHO)/lib/libpaho-mqtt3c.a -lpthread $(shell pkg-config --libs $(PKGS))</code></pre></div>
 <p><code>-lpthread</code> is there because Paho runs its own thread.</p>
 <h3 id="5-ship-its-license"><a class="anchor" href="#5-ship-its-license" aria-hidden="true">#</a>5. Ship its license</h3>
-<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN cp &quot;/opt/build/paho.mqtt.c-${PAHO_VERSION}/edl-v10&quot; LICENSE-paho.txt
-RUN . /opt/axis/acapsdk/environment-setup* &amp;&amp; acap-build . -a LICENSE-paho.txt</code></pre></div>
-<p>Paho is free to use, under the Eclipse Distribution License; its license must go along with it. <code>acap-build&nbsp;-a</code> adds an extra file to the package.</p>
+<div class="code"><span class="lang">dockerfile</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>RUN src=&quot;/opt/build/paho.mqtt.c-${PAHO_VERSION}&quot; &amp;&amp; \
+    { cat LICENSE; \
+      printf &#39;\n\n==== Third-party software in this package ====\n\n&#39;; \
+      ...
+      cat &quot;$src/NOTICE&quot;; echo; cat &quot;$src/edl-v10&quot;; } &gt; LICENSE.full &amp;&amp; \
+    mv LICENSE.full LICENSE</code></pre></div>
+<p>Paho is free to use, under the Eclipse Distribution License; its license must go along with it. The camera shows one license per app: the package&#39;s <code>LICENSE</code> file, under <strong>Apps</strong> -&gt; the app -&gt; <strong>About</strong>. So the build adds a &quot;third-party software&quot; part to it, after your own license: Paho&#39;s version, where its source is, its notice and its license, read from the source that was built. Your <code>app/LICENSE</code> stays as it is.</p>
 <p>To try these steps by hand, start a shell in the SDK image, as <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/">Foundations lesson 1</a> shows, and run the commands after each <code>RUN</code> in order.</p>
 <h2 id="how-the-code-works"><a class="anchor" href="#how-the-code-works" aria-hidden="true">#</a>How the code works</h2>
 <p>Open <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/blob/main/lessons/02-mqtt-client/app/main.c" target="_blank" rel="noopener"><code>app/main.c</code></a>.</p>

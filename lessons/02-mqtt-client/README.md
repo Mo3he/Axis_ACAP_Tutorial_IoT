@@ -43,7 +43,7 @@ If you opened a new terminal, load `camera.env` first. Then move to this lesson'
 cam.sh stop iot_events
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client
 ./build.sh
-cam.sh install build/IoT_2_MQTT_1_0_1_aarch64.eap
+cam.sh install build/IoT_2_MQTT_1_0_2_aarch64.eap
 cam.sh start iot_mqtt
 ```
 
@@ -54,7 +54,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=iot_events"
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_2_MQTT_1_0_1_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_2_MQTT_1_0_2_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=iot_mqtt"
@@ -198,11 +198,15 @@ LDLIBS += $(PAHO)/lib/libpaho-mqtt3c.a -lpthread $(shell pkg-config --libs $(PKG
 ### 5. Ship its license
 
 ```dockerfile
-RUN cp "/opt/build/paho.mqtt.c-${PAHO_VERSION}/edl-v10" LICENSE-paho.txt
-RUN . /opt/axis/acapsdk/environment-setup* && acap-build . -a LICENSE-paho.txt
+RUN src="/opt/build/paho.mqtt.c-${PAHO_VERSION}" && \
+    { cat LICENSE; \
+      printf '\n\n==== Third-party software in this package ====\n\n'; \
+      ...
+      cat "$src/NOTICE"; echo; cat "$src/edl-v10"; } > LICENSE.full && \
+    mv LICENSE.full LICENSE
 ```
 
-Paho is free to use, under the Eclipse Distribution License; its license must go along with it. `acap-build -a` adds an extra file to the package.
+Paho is free to use, under the Eclipse Distribution License; its license must go along with it. The camera shows one license per app: the package's `LICENSE` file, under **Apps** -> the app -> **About**. So the build adds a "third-party software" part to it, after your own license: Paho's version, where its source is, its notice and its license, read from the source that was built. Your `app/LICENSE` stays as it is.
 
 To try these steps by hand, start a shell in the SDK image, as [Foundations lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/) shows, and run the commands after each `RUN` in order.
 

@@ -86,7 +86,7 @@
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_ha
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/04-commands
 ./build.sh
-cam.sh install build/IoT_4_Commands_1_0_1_aarch64.eap
+cam.sh install build/IoT_4_Commands_1_0_2_aarch64.eap
 cam.sh start iot_control
 cam.sh set iot_control Username camera
 cam.sh set iot_control Password camera-pass
@@ -95,7 +95,7 @@ cam.sh set iot_control BrokerHost 192.168.1.20</code></pre></div>
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_ha&quot;
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/04-commands
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_4_Commands_1_0_1_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_4_Commands_1_0_2_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_control&quot;

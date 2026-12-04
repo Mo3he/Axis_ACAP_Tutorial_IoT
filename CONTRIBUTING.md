@@ -44,7 +44,7 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 - Compile with `-Wall -Wextra -Werror`, and log every failure with the reason.
 - MQTT apps take the broker address, login and topic prefix from settings; the password is a setting of type `password`. They publish a retained `<prefix>/status` with a last will, and do everything except Paho's callbacks on the GLib main loop.
 - Build JSON with Jansson, never with `printf`.
-- Third-party libraries are built in the Dockerfile at a pinned version, linked statically where possible, and their license is added to the package with `acap-build -a`.
+- Third-party libraries are built in the Dockerfile at a pinned version, linked statically where possible, and their source, notice and license are added to the package's `LICENSE` at build time, after the app's own: the camera shows only that file.
 - Web servers listen on `127.0.0.1` only, behind `reverseProxy`, and check every value a client sends.
 
 ## Images

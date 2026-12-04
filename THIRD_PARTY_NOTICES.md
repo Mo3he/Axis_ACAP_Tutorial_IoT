@@ -4,7 +4,7 @@ The lesson packages (`.eap`) contain code from this repository and, in lessons 2
 
 ## Linked into the packages of lessons 2 to 4
 
-Downloaded by each lesson's `Dockerfile` at a pinned version, built from source and linked statically. Its license is included in the package as `LICENSE-paho.txt`.
+Downloaded by each lesson's `Dockerfile` at a pinned version, built from source and linked statically. Its notice and license are added to the package's `LICENSE`, which the camera shows.
 
 | Component | License |
 | --- | --- |

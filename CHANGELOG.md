@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Lessons 2 to 4 (1.0.2): the package's `LICENSE`, which the camera shows, now also has Eclipse Paho's notice and license, with where its source is. Before, they were a separate file that the camera didn't show.
+
 ## Documentation updates, AXIS OS 11, December 2026
 
 - The lessons now support AXIS OS 11.11 up to 13, tested on an AXIS P1467-LE (ARTPEC-8) with AXIS OS 11.11. The "what you need" lists and the tested cameras say so.
