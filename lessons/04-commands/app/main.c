@@ -25,7 +25,7 @@
 
 #define APP_NAME "iot_control"
 #define APP_LABEL "IoT 4 Commands"
-#define APP_VERSION "1.0.1"
+#define APP_VERSION "1.0.2"  // the same as "version" in manifest.json
 #define RETRY_SECONDS 10
 
 typedef struct {

@@ -163,7 +163,7 @@ The result, formatted:
 ```json
 {
   "device": { "identifiers": ["axis_accc8e012345"], "name": "Axis camera", "manufacturer": "Axis Communications" },
-  "origin": { "name": "iot_ha", "sw_version": "1.0.1" },
+  "origin": { "name": "iot_ha", "sw_version": "1.0.2" },
   "state_topic": "camera1/readings",
   "availability_topic": "camera1/status",
   "qos": 1,

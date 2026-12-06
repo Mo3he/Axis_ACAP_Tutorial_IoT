@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Lessons 1 to 5: a setting change no longer takes 20 seconds or more to answer. The apps read their settings while the camera was still reporting the changes, which blocked both until a timeout; they now wait 300 ms first, as in [Foundations lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/). Found by the device tests.
+- Lessons 3 and 4: the discovery message gives Home Assistant the app's real version (1.0.2) as `sw_version`, not 1.0.1. Found by the device tests.
 
 ## 1.0.2
 
