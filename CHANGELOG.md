@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lessons 1 to 5: a setting change no longer takes 20 seconds or more to answer. The apps read their settings while the camera was still reporting the changes, which blocked both until a timeout; they now wait 300 ms first, as in [Foundations lesson 2](https://axis.mohome.net/Axis_ACAP_Tutorials/02-parameters/). Found by the device tests.
+
 ## 1.0.2
 
 - Lessons 2 to 4 (1.0.2): the package's `LICENSE`, which the camera shows, now also has Eclipse Paho's notice and license, with where its source is. Before, they were a separate file that the camera didn't show.

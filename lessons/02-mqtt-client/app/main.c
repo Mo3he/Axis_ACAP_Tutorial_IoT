@@ -268,13 +268,14 @@ static gboolean apply_settings(gpointer user_data) {
 }
 
 // Runs inside axparameter, which must not be called from here: only schedule
-// the work (Foundations 2).
+// the work, for a moment later, once the camera has reported every changed
+// setting (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
     (void)name;
     (void)value;
     (void)user_data;
     if (g_atomic_int_compare_and_exchange(&app.apply_pending, 0, 1)) {
-        g_idle_add(apply_settings, NULL);
+        g_timeout_add(300, apply_settings, NULL);
     }
 }
 
