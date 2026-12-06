@@ -141,6 +141,9 @@ static gboolean try_connect(gpointer user_data) {
     opts.keepAliveInterval         = 30;
     opts.cleansession              = 1;
     opts.connectTimeout            = 5;
+    // MQTT 3.1.1 only: by default Paho retries a refused login with MQTT 3.1,
+    // and then reports only that the connection failed, not why.
+    opts.MQTTVersion               = MQTTVERSION_3_1_1;
     opts.will                      = &will;
     opts.username                  = *app.username ? app.username : NULL;
     opts.password                  = *app.password ? app.password : NULL;
