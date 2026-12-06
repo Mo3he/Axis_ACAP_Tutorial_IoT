@@ -9,7 +9,7 @@
       "vendorUrl": "https://example.com",
       "version": "1.0.2",
       "runMode": "respawn",
-      "compatibleOsVersions": [{ "min": "12.10.68", "max": "13" }]
+      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
     },
     "configuration": {
       "paramConfig": [
