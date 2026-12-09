@@ -99,7 +99,7 @@ cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT.git
 cd Axis_ACAP_Tutorial_IoT/lessons/01-events-mqtt
 ./build.sh
-cam.sh install build/IoT_1_Events_1_0_0_aarch64.eap
+cam.sh install build/IoT_1_Events_1_0_1_aarch64.eap
 cam.sh start iot_events
 cam.sh logs iot_events
 ```
@@ -111,7 +111,7 @@ cd ~/acap
 git clone https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT.git
 cd Axis_ACAP_Tutorial_IoT/lessons/01-events-mqtt
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_1_Events_1_0_0_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_1_Events_1_0_1_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=iot_events"

@@ -43,7 +43,7 @@ This app doesn't use MQTT, so the broker isn't needed. If you opened a new termi
 cam.sh stop iot_control
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api
 ./build.sh
-cam.sh install build/IoT_5_REST_API_1_0_1_aarch64.eap
+cam.sh install build/IoT_5_REST_API_1_0_2_aarch64.eap
 cam.sh start iot_api
 cam.sh logs iot_api
 ```
@@ -55,7 +55,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=iot_control"
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_5_REST_API_1_0_1_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_5_REST_API_1_0_2_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=iot_api"

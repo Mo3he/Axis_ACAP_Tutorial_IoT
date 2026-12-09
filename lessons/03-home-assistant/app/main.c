@@ -21,7 +21,7 @@
 #include <syslog.h>
 
 #define APP_NAME "iot_ha"
-#define APP_VERSION "1.0.2"  // the same as "version" in manifest.json
+#define APP_VERSION "1.0.3"  // the same as "version" in manifest.json
 #define RETRY_SECONDS 10
 
 typedef struct {

@@ -58,7 +58,7 @@ If you opened a new terminal, load `camera.env` first. Then stop lesson 2's app,
 cam.sh stop iot_mqtt
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-cam.sh install build/IoT_3_Home_Assistant_1_0_2_aarch64.eap
+cam.sh install build/IoT_3_Home_Assistant_1_0_3_aarch64.eap
 cam.sh start iot_ha
 cam.sh set iot_ha Username camera
 cam.sh set iot_ha Password camera-pass
@@ -72,7 +72,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=iot_mqtt"
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_3_Home_Assistant_1_0_2_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_3_Home_Assistant_1_0_3_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=iot_ha"
@@ -163,7 +163,7 @@ The result, formatted:
 ```json
 {
   "device": { "identifiers": ["axis_accc8e012345"], "name": "Axis camera", "manufacturer": "Axis Communications" },
-  "origin": { "name": "iot_ha", "sw_version": "1.0.2" },
+  "origin": { "name": "iot_ha", "sw_version": "1.0.3" },
   "state_topic": "camera1/readings",
   "availability_topic": "camera1/status",
   "qos": 1,

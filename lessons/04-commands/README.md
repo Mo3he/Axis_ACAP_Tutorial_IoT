@@ -43,7 +43,7 @@ If you opened a new terminal, load `camera.env` first. Then stop lesson 3's app,
 cam.sh stop iot_ha
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/04-commands
 ./build.sh
-cam.sh install build/IoT_4_Commands_1_0_2_aarch64.eap
+cam.sh install build/IoT_4_Commands_1_0_3_aarch64.eap
 cam.sh start iot_control
 cam.sh set iot_control Username camera
 cam.sh set iot_control Password camera-pass
@@ -57,7 +57,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=iot_ha"
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/04-commands
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_4_Commands_1_0_2_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_4_Commands_1_0_3_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=iot_control"
