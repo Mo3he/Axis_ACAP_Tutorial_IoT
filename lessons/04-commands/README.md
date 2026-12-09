@@ -1,7 +1,7 @@
 ---
 title: Commands from Home Assistant
 summary: Control the camera from Home Assistant with a switch, a button and a number. The app subscribes to command topics and turns them into camera events and settings.
-time: 45 minutes
+time: 45 to 90 minutes
 needs: Lesson 3
 code: yes
 ---
@@ -26,6 +26,8 @@ So far the camera only talked. Now it listens too. The app adds three controls t
 | **Interval** | A number, 1 to 3600 s | `camera1/set/interval`: such as `30` | Changes its `IntervalSeconds` setting |
 
 When you use a control, Home Assistant publishes to its **command topic**. The app subscribes to all of them at once, `camera1/set/#`, acts, and publishes the new state on a **state topic**, such as `camera1/alarm`, so Home Assistant shows what the camera really did.
+
+![When you use a control in Home Assistant, it publishes a command, such as ON on camera1/set/alarm, to the broker. The broker passes it on to your app iot_control, which subscribes to camera1/set/#. The app turns it into a camera event, Alarm or Trigger, that camera rules can act on, or changes its IntervalSeconds setting. Then it publishes the new state, such as camera1/alarm, which the broker passes back to Home Assistant.](images/how-it-works.webp)
 
 **Alarm** and **Trigger** are ordinary camera events, like those of [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/). Camera rules can act on them: show text on the video, record, switch on a light or a siren connected to the camera. So Home Assistant can control anything the camera can do, through one small app.
 

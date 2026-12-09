@@ -1,7 +1,7 @@
 ---
 title: REST API and live dashboard
 summary: Serve your own REST API from the camera, stream readings live with Server-Sent Events, and build a dashboard page that updates by itself. No broker needed.
-time: 45 minutes
+time: 45 to 90 minutes
 needs: Lesson 3, and Foundations lesson 4
 code: yes
 ---
@@ -20,6 +20,8 @@ code: yes
 MQTT is great when many devices report to one place. Sometimes you just want to ask the camera directly: a script, another server or a web page sends an HTTP request, and gets JSON back. That's a **REST API**.
 
 This lesson's app serves one, through the camera's reverse proxy, as in [Foundations lesson 4](https://axis.mohome.net/Axis_ACAP_Tutorials/04-web-ui/). The camera checks the login and handles HTTPS; the app only answers.
+
+![The app's dashboard page in your browser, or curl or a script, sends a request to /local/iot_api/api/ on the camera. The camera's web server checks the login and forwards it to your app iot_api on port 2305. The app answers api/readings and api/settings with JSON, and api/events with a live stream of readings, and the web server passes the answer back. No broker is needed.](images/how-it-works.webp)
 
 | Request | Answer |
 | --- | --- |

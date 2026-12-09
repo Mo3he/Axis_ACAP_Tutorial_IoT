@@ -1,7 +1,7 @@
 ---
 title: Events over MQTT
 summary: Send the camera's readings as events, and let the camera's own MQTT client publish them to a broker on your computer. No MQTT code in the app.
-time: 45 minutes
+time: 45 to 90 minutes
 needs: Foundations lessons 0 to 3
 code: yes
 ---

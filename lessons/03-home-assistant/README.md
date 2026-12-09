@@ -1,7 +1,7 @@
 ---
 title: Home Assistant
 summary: Make the camera and its sensors appear in Home Assistant by themselves, with MQTT discovery, and build the messages with the Jansson JSON library.
-time: 45 minutes
+time: 45 to 90 minutes
 needs: Lesson 2
 code: yes
 ---
@@ -25,6 +25,8 @@ homeassistant/device/accc8e012345/config
 ```
 
 `accc8e012345` stands for the camera's network (MAC) address, which never changes, so Home Assistant recognizes the camera after a restart. The message describes three sensors, and tells Home Assistant to take their values from `camera1/readings`, and whether the camera is online from `camera1/status`.
+
+![Your app iot_ha on the camera publishes three things to the broker on your computer: first a retained discovery message under homeassistant/, then online on camera1/status, then the readings on camera1/readings every IntervalSeconds. The broker passes them on to Home Assistant, which creates the device Axis camera with three sensors.](images/how-it-works.webp)
 
 ## Run Home Assistant
 

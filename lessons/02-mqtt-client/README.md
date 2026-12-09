@@ -1,7 +1,7 @@
 ---
 title: Your own MQTT client
 summary: Give the app its own MQTT client with the Eclipse Paho library, built from source in the Dockerfile, and publish exactly the topics and JSON you want.
-time: 45 minutes
+time: 45 to 90 minutes
 needs: Lesson 1
 code: yes
 ---
@@ -29,6 +29,8 @@ The app connects to the broker in its settings and publishes two topics:
 | `camera1/status` | `online` or `offline`, retained | On connect, on stop, and by the broker if the camera disappears |
 
 `camera1` is the `TopicPrefix` setting, so several cameras can share one broker.
+
+![Inside the camera, your app iot_mqtt reads the temperature, load and memory every IntervalSeconds and hands the JSON to the Paho MQTT client, which is linked into the app. Paho publishes camera1/status and camera1/readings over the network to the Mosquitto broker on your computer, which passes them on to mosquitto_sub. If the camera disappears, the broker publishes the app's last will, offline, for it.](images/how-it-works.webp)
 
 ## Build, install and run
 
