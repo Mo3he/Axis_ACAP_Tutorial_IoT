@@ -108,5 +108,5 @@ jobs:
             exit 1
           else
             gh release create "$TAG" out/*.eap --draft \
-              --title "ACAP Computer Vision ${{ inputs.release }}" --notes "$notes"
+              --title "ACAP IoT ${{ inputs.release }}" --notes "$notes"
           fi
