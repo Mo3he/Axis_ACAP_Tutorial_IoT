@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "appName": "iot_mqtt",
+      "friendlyName": "IoT 2 MQTT",
+      "vendor": "Your name",
+      "vendorId": "0000000000",
+      "vendorUrl": "https://example.com",
+      "version": "1.0.3",
+      "runMode": "respawn",
+      "compatibleOsVersions": [{ "min": "11.11", "max": "13" }]
+    },
+    "configuration": {
+      "paramConfig": [
+        { "name": "BrokerHost", "default": "", "type": "string" },
+        { "name": "BrokerPort", "default": "1883", "type": "int:min=1;max=65535" },
+        { "name": "Username", "default": "", "type": "string" },
+        { "name": "Password", "default": "", "type": "password" },
+        { "name": "TopicPrefix", "default": "camera1", "type": "string" },
+        { "name": "IntervalSeconds", "default": "10", "type": "int:min=1;max=3600" }
+      ]
+    }
+  }
+}

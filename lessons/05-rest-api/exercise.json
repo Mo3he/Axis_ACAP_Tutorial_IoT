@@ -1,0 +1,44 @@
+{
+  "steps": [
+    {
+      "file": "app/Makefile",
+      "cut": "PKGS = axparameter gio-2.0 glib-2.0 jansson\n",
+      "keep": "PKGS = axparameter gio-2.0 glib-2.0\n",
+      "todo": "Add jansson, the JSON library, to the libraries the app uses.",
+      "hint": "The SDK has jansson, so pkg-config finds it by that name: nothing to build."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    json_t* readings = json_pack(\"{s:f, s:f, s:i, s:I}\", \"temperature\", read_temperature(),\n                                 \"cpu_load\", read_cpu_load(), \"memory\", read_memory(), \"uptime\",\n                                 (json_int_t)read_uptime());\n",
+      "keep": "    json_t* readings = json_object();\n",
+      "todo": "Build the readings object with json_pack(): temperature and cpu_load as real numbers, memory as an int and uptime as a json_int_t.",
+      "hint": "In a json_pack() format, {...} is an object, s a key, f a real number, i an int and I a json_int_t. Each s is followed by its value."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    if (!json_is_integer(value) || json_integer_value(value) < 1 ||\n        json_integer_value(value) > 3600) {\n",
+      "keep": "    if (!value) {\n",
+      "todo": "Refuse anything but a whole number from 1 to 3600 with 400 Bad Request: check json_is_integer() and json_integer_value().",
+      "hint": "json_object_get() returns NULL when the key is missing or the body isn't JSON, and json_is_integer(NULL) is false: one check covers all of these."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    if (g_str_equal(method, \"GET\") && g_str_has_suffix(path, \"/events\")) {\n        open_stream(connection, out);\n        return TRUE;  // keep the connection open\n    }\n",
+      "todo": "Answer GET .../events with open_stream(), and return TRUE without closing the connection: the stream stays open.",
+      "hint": "Every other route ends with g_io_stream_close(). This one must not reach it: open_stream() keeps the connection in app.streams."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    } else if (g_str_equal(method, \"PUT\") && g_str_has_suffix(path, \"/settings\")) {\n        change_settings(out, body);\n",
+      "todo": "Answer PUT .../settings with change_settings(), passing the request body.",
+      "hint": "It goes before the route that answers 405 for other methods on /settings: the first route that matches answers."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    g_autofree gchar* event = g_strdup_printf(\"data: %s\\n\\n\", readings);\n",
+      "keep": "    g_autofree gchar* event = g_strdup(\"\");\n",
+      "todo": "Make one Server-Sent Event of the readings: \"data: \", the JSON, and an empty line.",
+      "hint": "An event ends with an empty line, so the text ends with two newlines. open_stream() sends the first event the same way."
+    }
+  ]
+}

@@ -220,6 +220,70 @@ The paths have no leading `/`, so `api/events` is relative to the page: `/local/
 3. **Into Home Assistant.** Home Assistant can poll a REST API too: look up its **RESTful Sensor**. How does that compare with lesson 3?
 4. **For viewers.** Change `"access"` in the manifest's `reverseProxy` to `"viewer"`. Who can open the dashboard now, and who can change the interval? Is that what you want?
 
+## Build it yourself
+
+Would you rather write the code than read it? The `exercise` folder is this lesson's app with the important pieces taken out, and a `TODO` comment where each one was. Fill them in, with *How the code works* above as your guide, then build and install it as before:
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api/exercise
+./build.sh
+```
+
+<!-- exercise-steps -->
+
+1. `app/Makefile`: Add jansson, the JSON library, to the libraries the app uses.
+
+   <details><summary>Hint</summary>
+
+   The SDK has jansson, so pkg-config finds it by that name: nothing to build.
+
+   </details>
+
+2. `app/main.c`: Build the readings object with json_pack(): temperature and cpu_load as real numbers, memory as an int and uptime as a json_int_t.
+
+   <details><summary>Hint</summary>
+
+   In a json_pack() format, {...} is an object, s a key, f a real number, i an int and I a json_int_t. Each s is followed by its value.
+
+   </details>
+
+3. `app/main.c`: Refuse anything but a whole number from 1 to 3600 with 400 Bad Request: check json_is_integer() and json_integer_value().
+
+   <details><summary>Hint</summary>
+
+   json_object_get() returns NULL when the key is missing or the body isn't JSON, and json_is_integer(NULL) is false: one check covers all of these.
+
+   </details>
+
+4. `app/main.c`: Answer GET .../events with open_stream(), and return TRUE without closing the connection: the stream stays open.
+
+   <details><summary>Hint</summary>
+
+   Every other route ends with g_io_stream_close(). This one must not reach it: open_stream() keeps the connection in app.streams.
+
+   </details>
+
+5. `app/main.c`: Answer PUT .../settings with change_settings(), passing the request body.
+
+   <details><summary>Hint</summary>
+
+   It goes before the route that answers 405 for other methods on /settings: the first route that matches answers.
+
+   </details>
+
+6. `app/main.c`: Make one Server-Sent Event of the readings: "data: ", the JSON, and an empty line.
+
+   <details><summary>Hint</summary>
+
+   An event ends with an empty line, so the text ends with two newlines. open_stream() sends the first event the same way.
+
+   </details>
+
+
+<!-- /exercise-steps -->
+
+TODO 1 is in the Makefile: until it's done, the build ends with `undefined reference to 'json_pack'`, from jansson. After that the app builds and starts, but `api/readings` answers `{}` until TODO 2, and `api/events` and `PUT api/settings` answer `405 Method Not Allowed` until TODOs 4 and 5. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).
+
 ## Build it with AI
 
 An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.

@@ -1,0 +1,43 @@
+{
+  "steps": [
+    {
+      "file": "app/Makefile",
+      "cut": "LDLIBS += $(PAHO)/lib/libpaho-mqtt3c.a -lpthread $(shell pkg-config --libs $(PKGS))\n",
+      "keep": "LDLIBS += $(shell pkg-config --libs $(PKGS))\n",
+      "todo": "Link Paho: add its static library, $(PAHO)/lib/libpaho-mqtt3c.a, and -lpthread, which it needs, before the pkg-config libraries.",
+      "hint": "The Dockerfile built Paho into /opt/paho, which the Makefile calls $(PAHO). A static library is linked by naming its .a file, like a source file."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    int rc = MQTTClient_create(&app.client, app.server, client_id, MQTTCLIENT_PERSISTENCE_NONE,\n                               NULL);\n",
+      "keep": "    int rc = MQTTCLIENT_FAILURE;\n",
+      "todo": "Create the client with MQTTClient_create(): into app.client, for app.server, with client_id, and without persistence. Keep its result in rc.",
+      "hint": "Without persistence means MQTTCLIENT_PERSISTENCE_NONE, and NULL for the persistence context: messages in flight are kept in memory only."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    will.topicName                 = status;\n    will.message                   = \"offline\";\n    will.retained                  = 1;\n    will.qos                       = 1;\n",
+      "todo": "Fill in the last will: if the camera disappears without saying goodbye, the broker publishes \"offline\" on the status topic, retained, with QoS 1.",
+      "hint": "MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, <TopicPrefix>/status."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    opts.will                      = &will;\n",
+      "todo": "Give the connection options the last will.",
+      "hint": "opts.will takes a pointer to the will options; they must live until MQTTClient_connect() returns, which they do here."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    int rc = MQTTClient_publish(app.client, topic, (int)strlen(payload), payload, 1, retained,\n                                &token);\n",
+      "keep": "    int rc = MQTTCLIENT_FAILURE;\n",
+      "todo": "Publish payload on topic with MQTTClient_publish(): its length, QoS 1, retained as asked, and &token. Keep its result in rc.",
+      "hint": "Paho wants the payload length as an int: (int)strlen(payload). With QoS 1 the broker confirms it got the message."
+    },
+    {
+      "file": "app/main.c",
+      "cut": "    g_idle_add(on_lost, context);  // context: the client's generation\n",
+      "todo": "Paho calls this on its own thread: hand the work to the main loop with g_idle_add(), so on_lost runs there with context.",
+      "hint": "context is the client's generation, given to MQTTClient_setCallbacks(). on_lost uses it to ignore a report from a client that has been replaced."
+    }
+  ]
+}

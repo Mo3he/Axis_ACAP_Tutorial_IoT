@@ -276,6 +276,70 @@ Everything else, connecting, publishing and the settings, runs on the main loop,
 3. **Pull the plug.** Unplug the camera's network cable, and watch `camera1/status` in the second terminal. How long until `offline` arrives?
 4. **Encrypted.** Build Paho with `PAHO_WITH_SSL=TRUE`, link `libpaho-mqtt3cs.a` and the SDK's OpenSSL (`pkg-config` package `openssl`), and connect to `ssl://` on port 8883. You'll need a broker with a certificate.
 
+## Build it yourself
+
+Would you rather write the code than read it? The `exercise` folder is this lesson's app with the important pieces taken out, and a `TODO` comment where each one was. Fill them in, with *How the code works* above as your guide, then build and install it as before:
+
+```sh
+cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client/exercise
+./build.sh
+```
+
+<!-- exercise-steps -->
+
+1. `app/Makefile`: Link Paho: add its static library, $(PAHO)/lib/libpaho-mqtt3c.a, and -lpthread, which it needs, before the pkg-config libraries.
+
+   <details><summary>Hint</summary>
+
+   The Dockerfile built Paho into /opt/paho, which the Makefile calls $(PAHO). A static library is linked by naming its .a file, like a source file.
+
+   </details>
+
+2. `app/main.c`: Create the client with MQTTClient_create(): into app.client, for app.server, with client_id, and without persistence. Keep its result in rc.
+
+   <details><summary>Hint</summary>
+
+   Without persistence means MQTTCLIENT_PERSISTENCE_NONE, and NULL for the persistence context: messages in flight are kept in memory only.
+
+   </details>
+
+3. `app/main.c`: Fill in the last will: if the camera disappears without saying goodbye, the broker publishes "offline" on the status topic, retained, with QoS 1.
+
+   <details><summary>Hint</summary>
+
+   MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, <TopicPrefix>/status.
+
+   </details>
+
+4. `app/main.c`: Give the connection options the last will.
+
+   <details><summary>Hint</summary>
+
+   opts.will takes a pointer to the will options; they must live until MQTTClient_connect() returns, which they do here.
+
+   </details>
+
+5. `app/main.c`: Publish payload on topic with MQTTClient_publish(): its length, QoS 1, retained as asked, and &token. Keep its result in rc.
+
+   <details><summary>Hint</summary>
+
+   Paho wants the payload length as an int: (int)strlen(payload). With QoS 1 the broker confirms it got the message.
+
+   </details>
+
+6. `app/main.c`: Paho calls this on its own thread: hand the work to the main loop with g_idle_add(), so on_lost runs there with context.
+
+   <details><summary>Hint</summary>
+
+   context is the client's generation, given to MQTTClient_setCallbacks(). on_lost uses it to ignore a report from a client that has been replaced.
+
+   </details>
+
+
+<!-- /exercise-steps -->
+
+TODO 1 is in the Makefile: until it's done, the build ends with `undefined reference` errors for Paho's functions, such as `MQTTClient_disconnect`. After that it builds, with warnings such as `unused variable 'will'` that point at the other TODOs. Set `BrokerHost`, and until TODO 2 the app logs `Could not create the MQTT client for tcp://...: Failure`. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).
+
 ## Build it with AI
 
 An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Lessons 2 and 5 have a fill-in-the-TODO exercise (*Build it yourself*): the lesson's app with six pieces taken out, each with a hint, and `check.sh`, which shows where your files differ from the lesson's. Made by `tools/exercises.mjs`, as in the Foundations track.
+
 ## 1.0.3
 
 - Lesson apps in this release: Events 1.0.1, MQTT 1.0.3, Home Assistant 1.0.3, Commands 1.0.3, REST API 1.0.2.
