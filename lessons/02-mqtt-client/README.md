@@ -335,7 +335,6 @@ cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client/exercise
 
    </details>
 
-
 <!-- /exercise-steps -->
 
 TODO 1 is in the Makefile: until it's done, the build ends with `undefined reference` errors for Paho's functions, such as `MQTTClient_disconnect`. After that it builds, with warnings such as `unused variable 'will'` that point at the other TODOs. Set `BrokerHost`, and until TODO 2 the app logs `Could not create the MQTT client for tcp://...: Failure`. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).

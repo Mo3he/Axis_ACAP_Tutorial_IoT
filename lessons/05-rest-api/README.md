@@ -279,7 +279,6 @@ cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api/exercise
 
    </details>
 
-
 <!-- /exercise-steps -->
 
 TODO 1 is in the Makefile: until it's done, the build ends with `undefined reference to 'json_pack'`, from jansson. After that the app builds and starts, but `api/readings` answers `{}` until TODO 2, and `api/events` and `PUT api/settings` answer `405 Method Not Allowed` until TODOs 4 and 5. Stuck? Open a step's hint above, or run `./check.sh` in the `exercise` folder: it shows only the lines where your files differ from the lesson's. The finished code is in [`app/`](app/).
