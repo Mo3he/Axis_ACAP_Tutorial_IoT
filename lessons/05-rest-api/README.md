@@ -149,6 +149,8 @@ if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/events")) {
 }
 if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/readings")) {
     ...
+} else if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/settings")) {
+    send_settings(out);
 } else if (g_str_equal(method, "PUT") && g_str_has_suffix(path, "/settings")) {
     change_settings(out, body);
 }
@@ -188,7 +190,7 @@ data: {"temperature":52.0,"cpu_load":3.33,"memory":87,"uptime":385102}
 
 The format is that simple: `data:`, the message, and an empty line to end it. When a write fails, the browser has left, and the app closes the connection and drops it from the list.
 
-Two details keep this robust. Every 15 seconds the app also writes `: ping`, a comment line that browsers ignore, so a stream with a long interval never looks idle to a proxy. And every connection has a 5 second timeout (`g_socket_set_timeout()`), because the app reads and writes while the main loop waits: a client that stops answering mustn't hold up everything else.
+Two details keep this robust. Every 15 seconds the app also writes `: ping`, a comment line that browsers ignore, so a stream with a long interval never looks idle to a proxy. And every connection has a 5-second timeout (`g_socket_set_timeout()`), because the app reads and writes while the main loop waits: a client that stops answering mustn't hold up everything else.
 
 ### 4. The dashboard
 
@@ -285,7 +287,7 @@ TODO 1 is in the Makefile: until it's done, the build ends with `undefined refer
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

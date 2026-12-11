@@ -65,7 +65,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
 
 The first build takes a few minutes longer than usual: it downloads and compiles Paho. Later builds reuse that step.
 
-Then tell the app where the broker is: its address (as in lesson 1, `192.168.1.20` is an example), and the login. You can also do this in the camera's web page: **Apps** -> the app's menu -> **Settings**.
+Then tell the app where the broker is: its address (as in lesson 1, `192.168.1.20` is an example), and the login. You can also do this in the camera's web page: **Apps -> (app) -> Settings**.
 
 <!-- tabs:install -->
 ### cam.sh
@@ -208,7 +208,7 @@ RUN src="/opt/build/paho.mqtt.c-${PAHO_VERSION}" && \
     mv LICENSE.full LICENSE
 ```
 
-Paho is free to use, under the Eclipse Distribution License; its license must go along with it. The camera shows one license per app: the package's `LICENSE` file, under **Apps** -> the app -> **About**. So the build adds a "third-party software" part to it, after your own license: Paho's version, where its source is, its notice and its license, read from the source that was built. Your `app/LICENSE` stays as it is.
+Paho is free to use, under the Eclipse Distribution License; its license must go along with it. The camera shows one license per app: the package's `LICENSE` file, under **Apps -> (app) -> About**. So the build adds a "third-party software" part to it, after your own license: Paho's version, where its source is, its notice and its license, read from the source that was built. Your `app/LICENSE` stays as it is.
 
 To try these steps by hand, start a shell in the SDK image, as [Foundations lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/) shows, and run the commands after each `RUN` in order.
 
@@ -341,7 +341,7 @@ TODO 1 is in the Makefile: until it's done, the build ends with `undefined refer
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 

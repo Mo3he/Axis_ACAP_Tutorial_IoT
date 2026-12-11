@@ -34,7 +34,7 @@ This is the IoT and integrations track of the [ACAP tutorials](https://github.co
 | AXIS OS | 11.11 up to 13. AXIS OS 13 needs [Developer Mode](https://axis.mohome.net/Axis_ACAP_Tutorials/00-setup/) for apps you build yourself. |
 | Cameras | Any Axis camera. |
 | Architectures | `aarch64` (default) and `armv7hf` (`ARCH=armv7hf ./build.sh`). Every release includes `armv7hf` packages, but every camera in "Tested on" is `aarch64`. |
-| Tested on | AXIS P3288-LV (ARTPEC-9) with AXIS OS 12.11, AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode, and AXIS P1467-LE (ARTPEC-8) with AXIS OS 11.11 (all but the broker connection, which that test network couldn't reach); with Mosquitto 2.1 and Home Assistant 2026.11. |
+| Tested on | AXIS P3288-LV (ARTPEC-9) with AXIS OS 12.11, AXIS M3098-LV (Ambarella CV75) with AXIS OS 13.0, HTTPS only and Developer Mode, and AXIS P1465-LE (ARTPEC-8) with AXIS OS 11.11 (all but the broker connection, which that test network couldn't reach); with Mosquitto 2.1 and Home Assistant 2026.11. |
 | Your computer | Windows 10/11 (WSL 2), Linux, macOS (Intel and Apple silicon), with Docker or Podman, which also run the broker and Home Assistant |
 
 ## Installation
@@ -82,6 +82,8 @@ Axis_ACAP_Tutorial_IoT/
 ├── tools/
 │   ├── cam.sh            install, start, stop, logs and settings over VAPIX
 │   ├── devtest.sh        installs every lesson on real cameras and checks it works
+│   ├── sdk-headers.sh    copies the SDK's header files into .sdk/ for code completion
+│   ├── exercises.mjs     makes each lesson's exercise folder from the lesson's code
 │   └── build-site.mjs    builds the website in docs/ from the lesson READMEs
 ├── site/                 website config, start page and styles
 └── docs/                 the generated website (served at axis.mohome.net)

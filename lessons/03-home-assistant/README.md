@@ -65,6 +65,7 @@ cam.sh start iot_ha
 cam.sh set iot_ha Username camera
 cam.sh set iot_ha Password camera-pass
 cam.sh set iot_ha BrokerHost 192.168.1.20
+cam.sh logs iot_ha
 ```
 
 ### curl
@@ -82,6 +83,8 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
   --data-urlencode root.iot_ha.Username=camera \
   --data-urlencode root.iot_ha.Password=camera-pass \
   --data-urlencode root.iot_ha.BrokerHost=192.168.1.20
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i iot_ha
 ```
 <!-- /tabs -->
 
@@ -194,7 +197,7 @@ To see the message yourself, subscribe to it: `docker exec mosquitto mosquitto_s
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
@@ -249,7 +252,7 @@ Check the address, port, user name and password in the MQTT integration. If your
 <details>
 <summary>The sensors show <b>Unknown</b></summary>
 
-No readings have arrived yet: wait for the next one. If it stays, check that `TopicPrefix` hasn't changed since the discovery message was sent; restarting the app sends it again.
+No readings have arrived yet: wait for the next one. If it stays, check that the app's log shows `Published camera1/readings`, and that Home Assistant's MQTT integration uses the same broker as the app.
 
 </details>
 

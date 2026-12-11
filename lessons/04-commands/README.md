@@ -50,6 +50,7 @@ cam.sh start iot_control
 cam.sh set iot_control Username camera
 cam.sh set iot_control Password camera-pass
 cam.sh set iot_control BrokerHost 192.168.1.20
+cam.sh logs iot_control
 ```
 
 ### curl
@@ -67,6 +68,8 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" --get "http://$CAM/axis-cgi/param.cgi?ac
   --data-urlencode root.iot_control.Username=camera \
   --data-urlencode root.iot_control.Password=camera-pass \
   --data-urlencode root.iot_control.BrokerHost=192.168.1.20
+curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
+  "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i iot_control
 ```
 <!-- /tabs -->
 
@@ -110,7 +113,7 @@ camera1/set/alarm OFF
 camera1/alarm OFF
 ```
 
-Each command (`set/...`) is followed by the app's answer on the state topic. The new interval is kept: `cam.sh params iot_control` shows `IntervalSeconds=15`, also after a restart.
+Each command (`set/...`), except `trigger`, is followed by the app's answer on the state topic. The new interval is kept: `cam.sh params iot_control` shows `IntervalSeconds=15`, also after a restart.
 
 ## Make a rule: show the alarm on the video
 
@@ -169,7 +172,7 @@ static int message_arrived(void* context, char* topic, int length, MQTTClient_me
 }
 ```
 
-It copies what it needs, and hands it to the main loop. The message isn't a C string: `g_strndup()` copies exactly `payloadlen` bytes and adds the ending zero. Returning `1` tells Paho the message is handled, and must be freed with Paho's own functions.
+It copies what it needs, and hands it to the main loop. The message isn't a C string: `g_strndup()` copies exactly `payloadlen` bytes and adds the ending zero. Returning `1` tells Paho the message is handled; the app must free it first, with Paho's own functions.
 
 ### 3. Act on a command
 
@@ -181,6 +184,7 @@ if (g_strcmp0(cmd->command, "alarm") == 0) {
     if (on != app.alarm) {
         app.alarm = on;
         send_alarm();
+        syslog(LOG_INFO, "Alarm is now %s", on ? "ON" : "OFF");
     }
     publish("alarm", on ? "ON" : "OFF", TRUE);
 }
@@ -207,7 +211,7 @@ The camera saves it, so it's kept after a restart, and shows it in the app's set
 
 ## Build it with AI
 
-An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Do the exercise yourself first, then try it with the assistant and compare.
+An AI assistant can explain this app, change it, and help when something breaks. [Foundations lesson 6](https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/) sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the *Change it* exercise below yourself first, then with the assistant, and compare.
 
 **Understand it.** In **Ask** mode:
 
