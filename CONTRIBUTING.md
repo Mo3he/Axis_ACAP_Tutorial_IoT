@@ -39,7 +39,7 @@ Each README follows the same sections, in this order: *What you'll learn*, *The 
 
 - `appName` is `iot_<name>` in this repository; `friendlyName` uses letters, digits, spaces, `-` and `_` only (a colon breaks the package file name).
 - Manifest schema `2.0.0`, non-root (no `user` field), `compatibleOsVersions` from `12.10.68` to `13`.
-- Placeholder vendor details (`"vendor": "Your name"`, `"vendorId": "0000000000"`, `"vendorUrl": "https://example.com"`). `build.sh` replaces them from `VENDOR` and `VENDOR_ID`.
+- Placeholder vendor details (`"vendor": "Your name"`, `"vendorId": "0000000000"`, `"vendorUrl": "https://example.com"`). `build.sh` replaces them from `VENDOR` and `VENDOR_ID`; the CI build takes those from the repository variables `ACAP_VENDOR` and `ACAP_VENDOR_ID`, so its release drafts can be signed.
 - Apps never listen on a network interface; web APIs listen on `127.0.0.1` behind `reverseProxy`.
 - Compile with `-Wall -Wextra -Werror`, and log every failure with the reason.
 - MQTT apps take the broker address, login and topic prefix from settings; the password is a setting of type `password`. They publish a retained `<prefix>/status` with a last will, and do everything except Paho's callbacks on the GLib main loop.
