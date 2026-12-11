@@ -4,11 +4,11 @@
   "hub": {
     "repo": "Mo3he/Axis_ACAP_Tutorials"
   },
-  "title": "IoT and integrations on Axis cameras | Learn ACAP",
+  "title": "IoT and integrations on Axis devices | Learn ACAP",
   "shortTitle": "IoT",
   "kicker": "Learn ACAP · IoT track",
   "heroTitle": "Connect your camera to <span>everything else</span>",
-  "description": "Send camera data over MQTT, show it in Home Assistant, take commands back, and build your own REST API with a live dashboard. Every lesson is a small app in C, tested on real Axis cameras.",
+  "description": "Send camera data over MQTT, show it in Home Assistant, take commands back, and build your own REST API with a live dashboard. Every lesson is a small app in C, tested on real Axis devices.",
   "startButton": "Start lesson 1: events over MQTT",
   "lessonsHeading": "Lessons"
 }

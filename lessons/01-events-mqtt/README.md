@@ -19,7 +19,7 @@ code: yes
 
 **MQTT** is the most common way for devices to share small messages. Every device connects to one server, the **broker**, and either **publishes** messages under a **topic**, such as `home/kitchen/temperature`, or **subscribes** to topics it wants to hear about. The devices never talk to each other directly, so a camera, a dashboard and a home automation system only need to know where the broker is.
 
-Every Axis camera has an MQTT client built in. It can publish any **event**: motion, a digital input, a scheduled event, and the events your own apps send. So the shortest way from your app to MQTT is the one you already know from [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/): send an event, and let the camera do the rest.
+Every Axis device has an MQTT client built in. It can publish any **event**: motion, a digital input, a scheduled event, and the events your own apps send. So the shortest way from your app to MQTT is the one you already know from [Foundations lesson 3](https://axis.mohome.net/Axis_ACAP_Tutorials/03-events/): send an event, and let the camera do the rest.
 
 This lesson's app reads the camera's temperature, CPU load and memory use, and sends them:
 
