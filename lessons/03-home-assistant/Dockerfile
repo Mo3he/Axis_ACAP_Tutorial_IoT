@@ -4,7 +4,7 @@ ARG ARCH=aarch64
 ARG SDK_VERSION=12.10.0
 ARG UBUNTU_VERSION=24.04
 
-FROM docker.io/axisecp/acap-native-sdk:${SDK_VERSION}-${ARCH}-ubuntu${UBUNTU_VERSION}
+FROM docker.io/axisecp/acap-native-sdk:$SDK_VERSION-$ARCH-ubuntu$UBUNTU_VERSION
 
 # 1. The SDK has no MQTT library, so build one: Eclipse Paho MQTT C, a fixed
 #    version, with CMake, which is installed first. The SDK's cross compiler
@@ -16,9 +16,9 @@ RUN apt-get update && \
 ARG PAHO_VERSION=1.3.16
 WORKDIR /opt/build
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
-RUN curl -fsSL "https://github.com/eclipse-paho/paho.mqtt.c/archive/refs/tags/v${PAHO_VERSION}.tar.gz" | tar -xz
+RUN curl -fsSL "https://github.com/eclipse-paho/paho.mqtt.c/archive/refs/tags/v$PAHO_VERSION.tar.gz" | tar -xz
 RUN . /opt/axis/acapsdk/environment-setup* && \
-    cmake -S "paho.mqtt.c-${PAHO_VERSION}" -B paho-build \
+    cmake -S "paho.mqtt.c-$PAHO_VERSION" -B paho-build \
         -D CMAKE_C_COMPILER="${CC%-gcc*}-gcc" -D CMAKE_C_FLAGS="${CC#*-gcc}" \
         -D CMAKE_INSTALL_PREFIX=/opt/paho -D CMAKE_BUILD_TYPE=Release \
         -D PAHO_BUILD_STATIC=TRUE -D PAHO_BUILD_SHARED=FALSE -D PAHO_WITH_SSL=FALSE \
@@ -31,7 +31,7 @@ RUN . /opt/axis/acapsdk/environment-setup* && \
 #    app's own license.
 WORKDIR /opt/app
 COPY app/ ./
-RUN src="/opt/build/paho.mqtt.c-${PAHO_VERSION}" && \
+RUN src="/opt/build/paho.mqtt.c-$PAHO_VERSION" && \
     { cat LICENSE; \
       printf '\n\n==== Third-party software in this package ====\n\n'; \
       printf 'Eclipse Paho MQTT C %s, linked into the app.\n' "$PAHO_VERSION"; \

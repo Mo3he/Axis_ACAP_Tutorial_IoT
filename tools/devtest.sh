@@ -89,7 +89,7 @@ use_broker() {
 		return
 	}
 	local user=${BROKER%%:*} rest=${BROKER#*:}
-	api "/axis-cgi/param.cgi?action=update" --get --data-urlencode "root.$1.Username=$user" \
+	api '/axis-cgi/param.cgi?action=update' --get --data-urlencode "root.$1.Username=$user" \
 		--data-urlencode "root.$1.Password=${rest%@*}" --data-urlencode "root.$1.BrokerHost=${rest##*@}" >/dev/null
 }
 
@@ -115,31 +115,31 @@ for spec in "${CAMS[@]}"; do
 		# A copy with other vendor details can't be upgraded in place.
 		cam remove "$app" >/dev/null 2>&1
 		mark_log "$app"
-		check "installs" sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
-		check "starts" sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
+		check installs sh -c "'$(dirname "$0")/cam.sh' install '$eap' | grep -q ': OK'"
+		check starts sh -c "'$(dirname "$0")/cam.sh' start '$app' | grep -q ': OK'"
 		case "$app" in
 		iot_events)
-			check "reads the camera" log_has iot_events "Reading: temperature"
-			check "declares its events" event_declared iot_events
+			check 'reads the camera' log_has iot_events 'Reading: temperature'
+			check 'declares its events' event_declared iot_events
 			;;
 		iot_mqtt | iot_ha | iot_control)
 			use_broker "$app"
-			check "connects to the broker" log_has "$app" "Connected to tcp://" 150
-			check "publishes readings" log_has "$app" "Published .*/readings {\"temperature\""
+			check 'connects to the broker' log_has "$app" 'Connected to tcp://' 150
+			check 'publishes readings' log_has "$app" 'Published .*/readings {"temperature"'
 			if [ "$app" = iot_ha ] || [ "$app" = iot_control ]; then
-				check "publishes discovery" log_has "$app" "Published discovery for"
+				check 'publishes discovery' log_has "$app" 'Published discovery for'
 			fi
 			if [ "$app" = iot_control ]; then
-				check "listens for commands" log_has iot_control "Listening for commands on"
-				check "declares its events" event_declared iot_control
+				check 'listens for commands' log_has iot_control 'Listening for commands on'
+				check 'declares its events' event_declared iot_control
 			fi
 			;;
 		iot_api)
-			check "listens on loopback" log_has iot_api "REST API listening on 127.0.0.1"
-			check "answers GET api/readings" sh -c "curl -sk --anyauth -u '$CAM_USER:$CAM_PASS' '$CAM_SCHEME://$CAM/local/iot_api/api/readings' | grep -q '\"temperature\"'"
-			check "streams api/events" sh -c "curl -skN --max-time 5 --anyauth -u '$CAM_USER:$CAM_PASS' '$CAM_SCHEME://$CAM/local/iot_api/api/events' | grep -q '^data: {'"
-			check "refuses bad JSON" sh -c "[ \"\$(curl -sk -o /dev/null -w '%{http_code}' --anyauth -u '$CAM_USER:$CAM_PASS' -X PUT -d nonsense '$CAM_SCHEME://$CAM/local/iot_api/api/settings')\" = 400 ]"
-			check "refuses requests without login" sh -c "[ \"\$(curl -sk -o /dev/null -w '%{http_code}' '$CAM_SCHEME://$CAM/local/iot_api/api/readings')\" = 401 ]"
+			check 'listens on loopback' log_has iot_api 'REST API listening on 127.0.0.1'
+			check 'answers GET api/readings' sh -c "curl -sk --anyauth -u '$CAM_USER:$CAM_PASS' '$CAM_SCHEME://$CAM/local/iot_api/api/readings' | grep -q '\"temperature\"'"
+			check 'streams api/events' sh -c "curl -skN --max-time 5 --anyauth -u '$CAM_USER:$CAM_PASS' '$CAM_SCHEME://$CAM/local/iot_api/api/events' | grep -q '^data: {'"
+			check 'refuses bad JSON' sh -c "[ \"\$(curl -sk -o /dev/null -w '%{http_code}' --anyauth -u '$CAM_USER:$CAM_PASS' -X PUT -d nonsense '$CAM_SCHEME://$CAM/local/iot_api/api/settings')\" = 400 ]"
+			check 'refuses requests without login' sh -c "[ \"\$(curl -sk -o /dev/null -w '%{http_code}' '$CAM_SCHEME://$CAM/local/iot_api/api/readings')\" = 401 ]"
 			;;
 		esac
 		cam stop "$app" >/dev/null 2>&1

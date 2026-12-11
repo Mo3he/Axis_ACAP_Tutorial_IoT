@@ -159,7 +159,7 @@ The SDK image is an Ubuntu system, so you can add tools to it with `apt-get`. Pa
 
 ```dockerfile
 ARG PAHO_VERSION=1.3.16
-RUN curl -fsSL "https://github.com/eclipse-paho/paho.mqtt.c/archive/refs/tags/v${PAHO_VERSION}.tar.gz" | tar -xz
+RUN curl -fsSL "https://github.com/eclipse-paho/paho.mqtt.c/archive/refs/tags/v$PAHO_VERSION.tar.gz" | tar -xz
 ```
 
 Always pin the version: the build then gives the same result next year as today.
@@ -168,7 +168,7 @@ Always pin the version: the build then gives the same result next year as today.
 
 ```dockerfile
 RUN . /opt/axis/acapsdk/environment-setup* && \
-    cmake -S "paho.mqtt.c-${PAHO_VERSION}" -B paho-build \
+    cmake -S "paho.mqtt.c-$PAHO_VERSION" -B paho-build \
         -D CMAKE_C_COMPILER="${CC%-gcc*}-gcc" -D CMAKE_C_FLAGS="${CC#*-gcc}" \
         -D CMAKE_INSTALL_PREFIX=/opt/paho -D CMAKE_BUILD_TYPE=Release \
         -D PAHO_BUILD_STATIC=TRUE -D PAHO_BUILD_SHARED=FALSE -D PAHO_WITH_SSL=FALSE \
@@ -200,7 +200,7 @@ LDLIBS += $(PAHO)/lib/libpaho-mqtt3c.a -lpthread $(shell pkg-config --libs $(PKG
 ### 5. Ship its license
 
 ```dockerfile
-RUN src="/opt/build/paho.mqtt.c-${PAHO_VERSION}" && \
+RUN src="/opt/build/paho.mqtt.c-$PAHO_VERSION" && \
     { cat LICENSE; \
       printf '\n\n==== Third-party software in this package ====\n\n'; \
       ...

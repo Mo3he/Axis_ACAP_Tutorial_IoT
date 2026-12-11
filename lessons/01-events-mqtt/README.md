@@ -49,8 +49,8 @@ Then create the user `camera` with the password `camera-pass`, and start the bro
 
 ```sh
 docker run --rm -v "$PWD:/mosquitto/config" docker.io/library/eclipse-mosquitto:2 \
-  sh -c "mosquitto_passwd -c -b /mosquitto/config/passwd camera camera-pass \
-         && chown mosquitto:mosquitto /mosquitto/config/passwd"
+  sh -c 'mosquitto_passwd -c -b /mosquitto/config/passwd camera camera-pass \
+         && chown mosquitto:mosquitto /mosquitto/config/passwd'
 docker run -d --name mosquitto -p 1883:1883 \
   -v "$PWD:/mosquitto/config" docker.io/library/eclipse-mosquitto:2
 ```
