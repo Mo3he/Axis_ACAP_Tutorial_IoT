@@ -307,7 +307,7 @@ cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client/exercise
 
    <details><summary>Hint</summary>
 
-   MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, <TopicPrefix>/status.
+   MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, `<TopicPrefix>/status`.
 
    </details>
 

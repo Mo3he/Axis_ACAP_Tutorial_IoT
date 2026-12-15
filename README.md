@@ -58,7 +58,7 @@ The repository is set up for VS Code and AI coding assistants such as GitHub Cop
 
 ## Configuration
 
-Each lesson app is configured through its settings in the camera's web interface (**Apps -> (app) -> Settings**) or with `cam.sh set`: the broker's address and login, the topic prefix, how often to send. The lesson pages describe every setting. The tools read the same environment variables as in the [Foundations repository](https://github.com/Mo3he/Axis_ACAP_Tutorials#configuration).
+Each lesson app is configured through its settings in the camera's web interface (**Apps -> (app) -> Settings**) or with `cam.sh set`: the broker's address, port and login, the topic prefix, the device name, how often to send, the hot temperature (lesson 1). The lesson pages describe every setting. The tools read the same environment variables as in the [Foundations repository](https://github.com/Mo3he/Axis_ACAP_Tutorials#configuration).
 
 ## Ports & security
 

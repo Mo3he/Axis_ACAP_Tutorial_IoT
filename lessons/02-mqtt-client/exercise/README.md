@@ -22,7 +22,7 @@ This is the lesson's app with 6 pieces taken out. Fill in each TODO, then build 
 
    <details><summary>Hint</summary>
 
-   MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, <TopicPrefix>/status.
+   MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, `<TopicPrefix>/status`.
 
    </details>
 

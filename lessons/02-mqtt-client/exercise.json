@@ -18,7 +18,7 @@
       "file": "app/main.c",
       "cut": "    will.topicName                 = status;\n    will.message                   = \"offline\";\n    will.retained                  = 1;\n    will.qos                       = 1;\n",
       "todo": "Fill in the last will: if the camera disappears without saying goodbye, the broker publishes \"offline\" on the status topic, retained, with QoS 1.",
-      "hint": "MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, <TopicPrefix>/status."
+      "hint": "MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, `<TopicPrefix>/status`."
     },
     {
       "file": "app/main.c",
