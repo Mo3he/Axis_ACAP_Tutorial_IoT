@@ -2,7 +2,7 @@
 title: REST API and live dashboard
 summary: Serve your own REST API from the camera, stream readings live with Server-Sent Events, and build a dashboard page that updates by itself. No broker needed.
 time: 45 to 90 minutes
-needs: Lesson 3, and Foundations lesson 4
+needs: Lesson 3 (for the Jansson JSON library), and Foundations lesson 4
 code: yes
 ---
 
@@ -65,6 +65,10 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/admin/systemlog.cgi" | grep -i iot_api
 ```
 <!-- /tabs -->
+
+## What you should see
+
+The app logs this:
 
 ```text
 iot_api[3485873]: Settings: IntervalSeconds=2
@@ -156,7 +160,14 @@ if (g_str_equal(method, "GET") && g_str_has_suffix(path, "/readings")) {
 }
 ```
 
-Each **resource** (`readings`, `settings`, `events`) has a path, and the **method** says what to do with it: `GET` reads, `PUT` replaces. Every answer is JSON, with an HTTP status that says how it went: `200 OK`, `400 Bad Request` when the request is wrong, `405 Method Not Allowed` with an `Allow` header when the path exists but not for that method (such as `DELETE api/settings`), and `404 Not Found` for an unknown path. A query string, such as `?x=1`, is ignored.
+Each **resource** (`readings`, `settings`, `events`) has a path, and the **method** says what to do with it: `GET` reads, `PUT` replaces. Every answer is JSON, with an HTTP status that says how it went:
+
+- `200 OK`: it worked.
+- `400 Bad Request`: the request is wrong.
+- `405 Method Not Allowed`, with an `Allow` header: the path exists but not for that method (such as `DELETE api/settings`).
+- `404 Not Found`: an unknown path.
+
+A query string, such as `?x=1`, is ignored.
 
 ### 2. Read JSON safely
 
@@ -190,7 +201,10 @@ data: {"temperature":52.0,"cpu_load":3.33,"memory":87,"uptime":385102}
 
 The format is that simple: `data:`, the message, and an empty line to end it. When a write fails, the browser has left, and the app closes the connection and drops it from the list.
 
-Two details keep this robust. Every 15 seconds the app also writes `: ping`, a comment line that browsers ignore, so a stream with a long interval never looks idle to a proxy. And every connection has a 5-second timeout (`g_socket_set_timeout()`), because the app reads and writes while the main loop waits: a client that stops answering mustn't hold up everything else.
+Two details keep this robust:
+
+- Every 15 seconds the app also writes `: ping`, a comment line that browsers ignore, so a stream with a long interval never looks idle to a proxy.
+- Every connection has a 5-second timeout (`g_socket_set_timeout()`), because the app reads and writes while the main loop waits: a client that stops answering mustn't hold up everything else.
 
 ### 4. The dashboard
 

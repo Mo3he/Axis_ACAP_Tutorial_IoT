@@ -117,7 +117,7 @@ Each command (`set/...`), except `trigger`, is followed by the app's answer on t
 
 ## Make a rule: show the alarm on the video
 
-The overlay text action fills in a text overlay that contains the `#D` code. If you didn't add one in Foundations lesson 3, go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it.
+The overlay text action fills in a text overlay that contains the `#D` code (`#D` is the camera's date code; any text overlay that contains it works). If you didn't add one in Foundations lesson 3, go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it.
 
 1. On the camera's web page, go to **System -> Events** and open the **Rules** tab.
 2. Click **Add a rule** and name it `Home Assistant alarm`.
@@ -125,7 +125,9 @@ The overlay text action fills in a text overlay that contains the `#D` code. If 
 4. Under **Action**, pick **Use overlay text while the rule is active**. Choose the video channel and type `ALARM`.
 5. Click **Save**.
 
-Turn **Alarm** on in Home Assistant, and `ALARM` appears on the video until you turn it off. Any action works the same way: try **Record video while the rule is active**, or, on a camera with a status LED, **Flash status LED while the rule is active**. For **Trigger**, a stateless event, pick an action that runs once, such as **Record video** or **Flash status LED**.
+Turn **Alarm** on in Home Assistant, and `ALARM` appears on the video until you turn it off. Any action works the same way: try **Record video while the rule is active**, or, on a camera with a status LED, **Flash status LED while the rule is active**.
+
+For **Trigger**, a stateless event, pick an action that runs once, such as **Record video** or **Flash status LED**.
 
 ## How the code works
 
@@ -154,7 +156,7 @@ Lesson 3's message had one `state_topic` for every sensor. A control with its ow
 MQTTClient_subscribe(app.client, commands, 1);   // camera1/set/#, QoS 1
 ```
 
-`#` matches everything below `camera1/set/`, so one subscription covers all three controls, and any you add. The app subscribes each time it connects: with `cleansession`, the broker forgets subscriptions when a client disconnects.
+`#` matches everything below `camera1/set/`, so one subscription covers all three controls, and any you add. The app subscribes each time it connects: with a clean session (the client's `cleansession` option), the broker forgets subscriptions when a client disconnects.
 
 Paho calls `message_arrived()` on its own thread, for every message:
 
@@ -206,7 +208,7 @@ The camera saves it, so it's kept after a restart, and shows it in the app's set
 
 1. **Check the values.** Send `camera1/set/interval` a word instead of a number with `mosquitto_pub`. What happens? Make the app ignore values that aren't numbers.
 2. **A light.** Add a second switch, **Light**, with its own event, and a rule with the action **Use lights while the rule is active**, on a camera with IR or white light.
-3. **The camera's own subscriptions.** Under **System -> MQTT -> MQTT subscriptions**, the camera can also turn MQTT messages into events, without an app. Compare it with this lesson: when is an app worth it?
+3. **The camera's own subscriptions.** In **System -> MQTT**, open the **MQTT subscriptions** tab. The camera can also turn MQTT messages into events, without an app. Compare it with this lesson: when is an app worth it?
 4. **Remember the alarm.** The alarm is off after a restart. Keep it in a setting, like the interval, so it survives.
 
 ## Build it with AI

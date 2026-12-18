@@ -30,7 +30,7 @@ homeassistant/device/accc8e012345/config
 
 ## Run Home Assistant
 
-If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. It must be recent enough to take one discovery message for a whole device; this lesson was tested with Home Assistant 2026.11.
+If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. It must be recent enough to take one discovery message for a whole device (device-based MQTT discovery).
 
 Otherwise, run Home Assistant next to your broker, in a container:
 
@@ -44,7 +44,7 @@ docker run -d --name homeassistant -p 8123:8123 -v ~/acap/homeassistant:/config 
 - `-v` keeps its settings in `~/acap/homeassistant`, so they survive a restart.
 - `TZ` is your time zone, such as `America/New_York`.
 
-The image takes about 4 GB of disk space. When it runs, open `http://localhost:8123` in your browser, create an account, and follow the setup. Then connect it to the broker:
+The image takes about 4 GB of disk space. When it runs, open `http://localhost:8123` in your browser, create an account, and follow the setup. You can skip the optional integrations it offers; you only need the MQTT one. Then connect it to the broker:
 
 1. Go to **Settings -> Devices & services**, click **Add integration**, and choose **MQTT**.
 2. As **Broker**, enter your computer's address from lesson 1 (not `localhost`: inside its container, that's the container itself). **Port** `1883`, **Username** `camera`, **Password** `camera-pass`, then **Submit**.
@@ -186,14 +186,14 @@ The result, formatted:
 
 It's published **retained**, so the broker gives it to Home Assistant whenever Home Assistant restarts.
 
-To see the message yourself, subscribe to it: `docker exec mosquitto mosquitto_sub -u camera -P camera-pass -t 'homeassistant/#' -v`.
+To see the message yourself, subscribe to it in your second terminal: `docker exec mosquitto mosquitto_sub -u camera -P camera-pass -t 'homeassistant/#' -v`.
 
 ## Try it yourself
 
 1. **Rename it.** Set `DeviceName` to `Front door`. What changes in Home Assistant, and what stays?
 2. **Uptime.** Add the uptime, in seconds, to the readings, and a fourth sensor with `"device_class": "duration"` and `"unit_of_measurement": "s"`.
 3. **A second camera.** Install the app on another camera, with `TopicPrefix` `camera2`. It appears as its own device, because its network address differs.
-4. **Remove it.** Publish an empty retained message to the discovery topic: `docker exec mosquitto mosquitto_pub -u camera -P camera-pass -r -t homeassistant/device/<id>/config -n`. The device disappears from Home Assistant.
+4. **Remove it.** Publish an empty retained message to the discovery topic: `docker exec mosquitto mosquitto_pub -u camera -P camera-pass -r -t homeassistant/device/<id>/config -n`, where `<id>` is the lowercase MAC address from the log line, such as `accc8e012345`. The device disappears from Home Assistant.
 
 ## Build it with AI
 
@@ -214,7 +214,7 @@ In lessons/03-home-assistant, add the camera's uptime in seconds to the readings
 **Check its work** before you keep it:
 
 - The discovery message is built with Jansson, like the rest, and the new sensor's `value_template` reads the field the readings message really contains.
-- If the uptime can't be read, the other readings are still sent. In our tests the assistant skipped the whole message instead.
+- If the uptime can't be read, the other readings are still sent. An assistant often skips the whole message instead.
 
 **When it goes wrong**, paste the exact lines, not a description of them:
 

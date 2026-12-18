@@ -28,7 +28,7 @@ This lesson's app reads the camera's temperature, CPU load and memory use, and s
 
 ![Inside the camera, your app sends Reading and Hot events to the camera's MQTT client; the client publishes them over the network to the Mosquitto broker on your computer, which passes them on to mosquitto_sub](images/how-it-works.webp)
 
-## 1. Run a broker on your computer
+## Run a broker on your computer
 
 [Mosquitto](https://mosquitto.org/) is a small, free MQTT broker. Run it in a container, with a login, so only clients with the password can connect. Make a folder for its settings first:
 
@@ -83,7 +83,7 @@ The camera connects to your computer, so it needs its IP address on the network:
 
 The examples use `192.168.1.20`; use yours.
 
-## 2. Build, install and run the app
+## Build, install and run
 
 In your first terminal, load your camera settings, get this track's code next to the Foundations in `~/acap`, and build the lesson:
 
@@ -120,15 +120,17 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ```
 <!-- /tabs -->
 
+The app logs this:
+
 ```text
 iot_events[3468989]: Settings: IntervalSeconds=10 HotTemperature=70
 iot_events[3468989]: Reading: temperature 52.0 °C, CPU load 2.42, memory 87 %
 iot_events[3468989]: Reading: temperature 53.0 °C, CPU load 2.64, memory 87 %
 ```
 
-The app is sending events. Next, tell the camera to publish them.
+The first line shows the two settings the app started with. Each `Reading` line is one event, sent every `IntervalSeconds`, with the temperature, CPU load and memory use as its data. The app is sending events. Next, tell the camera to publish them.
 
-## 3. Connect the camera to the broker
+## Connect the camera to the broker
 
 <!-- tabs:install -->
 ### Web interface
@@ -157,7 +159,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" -H 'Content-Type: application/json' \
 `configureClient` saves the settings, `activateClient` connects, and `getClientStatus` should say `"connectionStatus": "connected"`. The MQTT client API takes JSON instead of URL parameters. `configureClient` refuses a request without `clientId` or `cleanSession`; the other fields shown are the ones this lesson sets.
 <!-- /tabs -->
 
-## 4. Publish the app's events
+## Publish the app's events
 
 The client is connected, but publishes nothing until you choose which events to send. Each choice is a **condition**.
 
@@ -194,13 +196,13 @@ axis/ACCC8E012345/event/tns:axis/CameraApplicationPlatform/iot_events/Reading {"
 axis/ACCC8E012345/event/tns:axis/CameraApplicationPlatform/iot_events/Reading {"topic":"axis:CameraApplicationPlatform/iot_events/Reading","timestamp":1796231117135,"message":{"source":{},"key":{},"data":{"Temperature":"52.000000","CpuLoad":"1.330000","Memory":"86"}}}
 ```
 
-`ACCC8E012345` stands for your camera's serial number. Each line is a **topic**, then the **message**, in JSON.
+`ACCC8E012345` stands for your camera's network (MAC) address. Each line is a **topic**, then the **message**, in JSON.
 
 The **topic** is made of:
 
 | Part | Means |
 | --- | --- |
-| `axis/ACCC8E012345` | The camera's **device topic prefix**: `axis/` and its serial number, so messages from several cameras don't mix |
+| `axis/ACCC8E012345` | The camera's **device topic prefix**: `axis/` and its network (MAC) address, so messages from several cameras don't mix |
 | `event` | This is an event |
 | `tns:axis/CameraApplicationPlatform/iot_events/Reading` | The event's own topic: an app (`CameraApplicationPlatform`) called `iot_events`, event `Reading` |
 

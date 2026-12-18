@@ -177,7 +177,7 @@ RUN . /opt/axis/acapsdk/environment-setup* && \
     cmake --install paho-build
 ```
 
-This is the important step. Your computer's processor is not the camera's, so the library must be **cross-compiled** with the SDK's compiler.
+This is the important step. What to take from it: the library must be built with the camera's compiler. Your computer's processor is not the camera's, so the library must be **cross-compiled** with the SDK's compiler.
 
 - `environment-setup*` sets `$CC` to that compiler, followed by the options it needs, such as `aarch64-linux-gnu-gcc -mcpu=cortex-a53 ... --sysroot=...`.
 - CMake wants the compiler and its options apart: `${CC%-gcc*}-gcc` is everything up to `-gcc`, and `${CC#*-gcc}` everything after it. This is how Axis's own examples build libraries too.
@@ -208,7 +208,12 @@ RUN src="/opt/build/paho.mqtt.c-$PAHO_VERSION" && \
     mv LICENSE.full LICENSE
 ```
 
-Paho is free to use, under the Eclipse Distribution License; its license must go along with it. The camera shows one license per app: the package's `LICENSE` file, under **Apps -> (app) -> About**. So the build adds a "third-party software" part to it, after your own license: Paho's version, where its source is, its notice and its license, read from the source that was built. Your `app/LICENSE` stays as it is.
+Paho is free to use, under the Eclipse Distribution License; its license must go along with it. The camera shows one license per app: the package's `LICENSE` file, under **Apps -> (app) -> About**. So the build adds a "third-party software" part to it, after your own license. It holds:
+
+- Paho's version and where its source is.
+- Paho's notice and its license, read from the source that was built.
+
+Your `app/LICENSE` stays as it is.
 
 To try these steps by hand, start a shell in the SDK image, as [Foundations lesson 1](https://axis.mohome.net/Axis_ACAP_Tutorials/01-hello/) shows, and run the commands after each `RUN` in order.
 
