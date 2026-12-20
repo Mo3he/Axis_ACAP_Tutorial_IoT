@@ -117,7 +117,7 @@ Each command (`set/...`), except `trigger`, is followed by the app's answer on t
 
 ## Make a rule: show the alarm on the video
 
-The overlay text action fills in a text overlay that contains the `#D` code (`#D` is the camera's date code; any text overlay that contains it works). If you didn't add one in Foundations lesson 3, go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it.
+The overlay text action fills in a text overlay that contains the `#D` code (`#D` is the modifier for dynamic text: the rule's action fills it in; see the [overlay modifiers](https://developer.axis.com/vapix/network-video/overlay-api/) in the VAPIX documentation). If you didn't add one in Foundations lesson 3, go to **Video -> Overlays**, add a **Text** overlay, and type `#D` in it.
 
 1. On the camera's web page, go to **System -> Events** and open the **Rules** tab.
 2. Click **Add a rule** and name it `Home Assistant alarm`.

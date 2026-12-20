@@ -208,7 +208,7 @@ RUN src="/opt/build/paho.mqtt.c-$PAHO_VERSION" && \
     mv LICENSE.full LICENSE
 ```
 
-Paho is free to use, under the Eclipse Distribution License; its license must go along with it. The camera shows one license per app: the package's `LICENSE` file, under **Apps -> (app) -> About**. So the build adds a "third-party software" part to it, after your own license. It holds:
+Paho is free to use, under the Eclipse Distribution License; its license must go along with it. The Axis device shows one license per app: the package's `LICENSE` file, under **Apps -> (app) -> About**. So the build adds a "third-party software" part to it, after your own license. It holds:
 
 - Paho's version and where its source is.
 - Paho's notice and its license, read from the source that was built.

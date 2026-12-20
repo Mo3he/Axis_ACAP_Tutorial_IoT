@@ -30,7 +30,7 @@ homeassistant/device/accc8e012345/config
 
 ## Run Home Assistant
 
-If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. It must be recent enough to take one discovery message for a whole device (device-based MQTT discovery).
+If you already use Home Assistant with an MQTT broker, skip to the next step, and use that broker. Home Assistant must be recent enough to take one discovery message for a whole device (device-based MQTT discovery).
 
 Otherwise, run Home Assistant next to your broker, in a container:
 

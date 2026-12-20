@@ -250,7 +250,7 @@ g_autofree gchar* text = read_file("/sys/class/thermal/thermal_zone0/temp");
 return text ? atoi(text) / 1000.0 : 0;
 ```
 
-The camera runs Linux, which reports its temperature in thousandths of a degree, the load average in `/proc/loadavg` and memory in `/proc/meminfo`. Your app can read them like any file.
+Axis devices run Linux, which reports the temperature in thousandths of a degree, the load average in `/proc/loadavg` and memory in `/proc/meminfo`. Your app can read them like any file.
 
 ### 2. An event with data
 
