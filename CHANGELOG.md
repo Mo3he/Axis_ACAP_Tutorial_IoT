@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Lesson 2 says what to do when the first setting changes don't reach the app: restart it.
 - Lessons 2 and 5 have a fill-in-the-TODO exercise (*Build it yourself*): the lesson's app with six pieces taken out, each with a hint, and `check.sh`, which shows where your files differ from the lesson's. Made by `tools/exercises.mjs`, as in the Foundations track.
 
 ## 1.0.3

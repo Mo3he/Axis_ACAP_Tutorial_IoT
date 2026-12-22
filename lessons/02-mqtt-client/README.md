@@ -92,7 +92,7 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 ## What you should see
 
 > [!NOTE]
-> Right after you install an app, the camera can take a minute or two to pass the first setting changes on to it. If the log still says `Set BrokerHost to connect to a broker`, wait a little. Later changes arrive within seconds.
+> Right after you install an app, the camera can take a minute or two to pass the first setting changes on to it. If the log still says `Set BrokerHost to connect to a broker`, wait a little. If nothing happens, restart the app: it reads all its settings when it starts. Later changes arrive within seconds.
 
 The app's log:
 
