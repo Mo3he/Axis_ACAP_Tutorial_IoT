@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Lessons 1 and 4 (Events 1.0.2, Commands 1.0.4): the apps stop about 4 seconds sooner. They no longer undeclare their events at stop, which waits 2 seconds for each one.
 - Lesson 2 says what to do when the first setting changes don't reach the app: restart it.
 - Lessons 2 and 5 have a fill-in-the-TODO exercise (*Build it yourself*): the lesson's app with six pieces taken out, each with a hint, and `check.sh`, which shows where your files differ from the lesson's. Made by `tools/exercises.mjs`, as in the Foundations track.
 

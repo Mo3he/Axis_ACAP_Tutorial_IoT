@@ -231,9 +231,9 @@ int main(void) {
     g_unix_signal_add(SIGINT, on_signal, loop);
     g_main_loop_run(loop);
 
-    ax_event_handler_undeclare(app.events, app.reading_id, NULL);
-    ax_event_handler_undeclare(app.events, app.hot_id, NULL);
-    ax_event_handler_free(app.events);
+    // The events are not undeclared here, nor the handler freed: with the main
+    // loop stopped, those calls wait 2 seconds for each event. The camera
+    // removes the events when the app is gone.
     ax_parameter_free(app.params);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");

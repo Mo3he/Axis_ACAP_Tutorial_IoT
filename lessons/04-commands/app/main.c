@@ -563,9 +563,9 @@ int main(void) {
     g_main_loop_run(loop);
 
     disconnect();
-    ax_event_handler_undeclare(app.events, app.alarm_id, NULL);
-    ax_event_handler_undeclare(app.events, app.trigger_id, NULL);
-    ax_event_handler_free(app.events);
+    // The events are not undeclared here, nor the handler freed: with the main
+    // loop stopped, those calls wait 2 seconds for each event. The camera
+    // removes the events when the app is gone.
     ax_parameter_free(app.params);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");
