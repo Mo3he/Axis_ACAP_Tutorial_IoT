@@ -60,7 +60,7 @@ If you opened a new terminal, load `camera.env` first. Then stop lesson 2's app,
 cam.sh stop iot_mqtt
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-cam.sh install build/IoT_3_Home_Assistant_1_0_3_aarch64.eap
+cam.sh install build/IoT_3_Home_Assistant_1_0_4_aarch64.eap
 cam.sh start iot_ha
 cam.sh set iot_ha Username camera
 cam.sh set iot_ha Password camera-pass
@@ -75,7 +75,7 @@ curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=stop&package=iot_mqtt"
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_3_Home_Assistant_1_0_3_aarch64.eap \
+curl --anyauth -u "$CAM_USER:$CAM_PASS" -F packfil=@build/IoT_3_Home_Assistant_1_0_4_aarch64.eap \
   "http://$CAM/axis-cgi/applications/upload.cgi"
 curl --anyauth -u "$CAM_USER:$CAM_PASS" \
   "http://$CAM/axis-cgi/applications/control.cgi?action=start&package=iot_ha"
@@ -89,6 +89,9 @@ curl -s --anyauth -u "$CAM_USER:$CAM_PASS" \
 <!-- /tabs -->
 
 ## What you should see
+
+> [!NOTE]
+> The commands above change settings right after the start. In the first second or two the camera can save the new value without telling the app. If the app doesn't connect, or the broker refuses the login, restart the app: it reads all settings when it starts.
 
 As in lesson 2, the first settings can take a minute or two to arrive after an install. The app's log:
 

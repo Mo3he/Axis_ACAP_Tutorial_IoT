@@ -116,7 +116,7 @@ docker run -d --name homeassistant -p 8123:8123 -v ~/acap/homeassistant:/config 
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh stop iot_mqtt
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-cam.sh install build/IoT_3_Home_Assistant_1_0_3_aarch64.eap
+cam.sh install build/IoT_3_Home_Assistant_1_0_4_aarch64.eap
 cam.sh start iot_ha
 cam.sh set iot_ha Username camera
 cam.sh set iot_ha Password camera-pass
@@ -126,7 +126,7 @@ cam.sh logs iot_ha</code></pre></div>
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=stop&amp;package=iot_mqtt&quot;
 cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/03-home-assistant
 ./build.sh
-curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_3_Home_Assistant_1_0_3_aarch64.eap \
+curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_3_Home_Assistant_1_0_4_aarch64.eap \
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_ha&quot;
@@ -137,6 +137,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-c
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_ha</code></pre></div>
 </div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="callout note"><strong>Note</strong><p>The commands above change settings right after the start. In the first second or two the camera can save the new value without telling the app. If the app doesn&#39;t connect, or the broker refuses the login, restart the app: it reads all settings when it starts.</p>
+</div>
 <p>As in lesson 2, the first settings can take a minute or two to arrive after an install. The app&#39;s log:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_ha[3479263]: Settings: BrokerHost=&#39;192.168.1.20&#39; BrokerPort=1883 Username=&#39;camera&#39; DeviceName=&#39;Axis camera&#39; TopicPrefix=&#39;camera1&#39; IntervalSeconds=10
 iot_ha[3479263]: Connected to tcp://192.168.1.20:1883

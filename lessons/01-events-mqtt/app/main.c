@@ -21,6 +21,7 @@
 
 typedef struct {
     AXParameter* params;
+    GHashTable* settings;  // the settings: name -> newest value
     AXEventHandler* events;
     guint reading_id;
     guint hot_id;
@@ -108,12 +109,10 @@ static void send_hot(App* app) {
 
 // --- Settings --------------------------------------------------------------
 
+// The newest value of a setting, as the camera sent it.
 static int get_int(App* app, const char* name, int fallback) {
-    g_autofree gchar* value = NULL;
-    if (!ax_parameter_get(app->params, name, &value, NULL)) {
-        return fallback;
-    }
-    return atoi(value);
+    const gchar* value = g_hash_table_lookup(app->settings, name);
+    return value ? atoi(value) : fallback;
 }
 
 // Every IntervalSeconds: read, send a Reading, and update Hot if it changed.
@@ -142,7 +141,7 @@ static gboolean on_timer(gpointer user_data) {
     return G_SOURCE_CONTINUE;
 }
 
-// Read the settings, and act only on what changed.
+// Use the kept settings, and act only on what changed.
 static gboolean apply_settings(gpointer user_data) {
     App* app = user_data;
     g_atomic_int_set(&app->apply_pending, 0);
@@ -163,15 +162,28 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Runs inside axparameter, which must not be called from here: only schedule
-// the work, for a moment later, once the camera has reported every changed
+// Runs inside axparameter, which must not be called from here: only keep
+// the value and schedule the work, for a moment later, once the camera has reported every changed
 // setting (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
-    (void)name;
-    (void)value;
     App* app = user_data;
+    // Keep the new value. The name comes as root.<app>.<setting>.
+    const char* dot = strrchr(name, '.');
+    g_hash_table_replace(app->settings, g_strdup(dot ? dot + 1 : name),
+                         g_strdup(value ? value : ""));
     if (g_atomic_int_compare_and_exchange(&app->apply_pending, 0, 1)) {
         g_timeout_add(300, apply_settings, app);
+    }
+}
+
+// Watches a setting and reads its first value. From then on the camera sends the
+// changes. Asking again later can go wrong: if the camera is just sending a
+// change, the app and the camera wait for each other.
+static void watch_setting(App* app, const char* name) {
+    gchar* value = NULL;
+    ax_parameter_register_callback(app->params, name, on_param_changed, app, NULL);
+    if (ax_parameter_get(app->params, name, &value, NULL)) {
+        g_hash_table_replace(app->settings, g_strdup(name), value);
     }
 }
 
@@ -197,7 +209,8 @@ int main(void) {
         syslog(LOG_ERR, "Could not open parameters: %s", error->message);
         return EXIT_FAILURE;
     }
-    app.events = ax_event_handler_new();
+    app.settings = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
+    app.events   = ax_event_handler_new();
 
     // Stateless event with three data fields.
     double zero             = 0;
@@ -219,8 +232,8 @@ int main(void) {
     ax_event_key_value_set_mark_as_data(set, "active", NULL, NULL);
     app.hot_id = declare(app.events, set, FALSE);
 
-    ax_parameter_register_callback(app.params, "IntervalSeconds", on_param_changed, &app, NULL);
-    ax_parameter_register_callback(app.params, "HotTemperature", on_param_changed, &app, NULL);
+    watch_setting(&app, "IntervalSeconds");
+    watch_setting(&app, "HotTemperature");
 
     // Give the event system a moment to publish the declarations, then send
     // the starting state of Hot and the first reading.
@@ -235,6 +248,7 @@ int main(void) {
     // loop stopped, those calls wait 2 seconds for each event. The camera
     // removes the events when the app is gone.
     ax_parameter_free(app.params);
+    g_hash_table_unref(app.settings);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");
     return EXIT_SUCCESS;

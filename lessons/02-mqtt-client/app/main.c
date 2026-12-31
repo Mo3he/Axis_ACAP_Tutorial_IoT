@@ -23,6 +23,7 @@
 
 typedef struct {
     AXParameter* params;
+    GHashTable* settings;  // the settings: name -> newest value
     MQTTClient client;
     gboolean connected;
     gchar* server;  // tcp://host:port
@@ -218,21 +219,29 @@ static gboolean on_publish_timer(gpointer user_data) {
 
 // --- Settings --------------------------------------------------------------
 
+// Asks the camera for a setting. Only at the start: later the camera may just be
+// sending a change, and then the app and the camera wait for each other.
 static gchar* get_param(const char* name) {
     gchar* value = NULL;
-    return ax_parameter_get(app.params, name, &value, NULL) ? g_strstrip(value) : g_strdup("");
+    return ax_parameter_get(app.params, name, &value, NULL) ? value : g_strdup("");
 }
 
-// Read the settings; reconnect only if the connection settings changed.
+// A copy of the newest value of a setting, without spaces around it.
+static gchar* get_setting(const char* name) {
+    const gchar* value = g_hash_table_lookup(app.settings, name);
+    return g_strstrip(g_strdup(value ? value : ""));
+}
+
+// Use the kept settings; reconnect only if the connection settings changed.
 static gboolean apply_settings(gpointer user_data) {
     (void)user_data;
     g_atomic_int_set(&app.apply_pending, 0);
-    g_autofree gchar* host  = get_param("BrokerHost");
-    g_autofree gchar* port  = get_param("BrokerPort");
-    g_autofree gchar* user  = get_param("Username");
-    g_autofree gchar* pass  = get_param("Password");
-    g_autofree gchar* pre   = get_param("TopicPrefix");
-    g_autofree gchar* every = get_param("IntervalSeconds");
+    g_autofree gchar* host  = get_setting("BrokerHost");
+    g_autofree gchar* port  = get_setting("BrokerPort");
+    g_autofree gchar* user  = get_setting("Username");
+    g_autofree gchar* pass  = get_setting("Password");
+    g_autofree gchar* pre   = get_setting("TopicPrefix");
+    g_autofree gchar* every = get_setting("IntervalSeconds");
     g_autofree gchar* server =
         *host ? g_strdup_printf("tcp://%s:%s", host, port) : g_strdup("");
     if (!*pre) {
@@ -270,13 +279,15 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Runs inside axparameter, which must not be called from here: only schedule
-// the work, for a moment later, once the camera has reported every changed
+// Runs inside axparameter, which must not be called from here: only keep
+// the value and schedule the work, for a moment later, once the camera has reported every changed
 // setting (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
-    (void)name;
-    (void)value;
     (void)user_data;
+    // Keep the new value. The name comes as root.<app>.<setting>.
+    const char* dot = strrchr(name, '.');
+    g_hash_table_replace(app.settings, g_strdup(dot ? dot + 1 : name),
+                         g_strdup(value ? value : ""));
     if (g_atomic_int_compare_and_exchange(&app.apply_pending, 0, 1)) {
         g_timeout_add(300, apply_settings, NULL);
     }
@@ -295,10 +306,12 @@ int main(void) {
         syslog(LOG_ERR, "Could not open parameters: %s", error->message);
         return EXIT_FAILURE;
     }
+    app.settings = g_hash_table_new_full(g_str_hash, g_str_equal, g_free, g_free);
     const char* names[] = {"BrokerHost", "BrokerPort", "Username",
                            "Password",   "TopicPrefix", "IntervalSeconds"};
     for (size_t i = 0; i < G_N_ELEMENTS(names); i++) {
         ax_parameter_register_callback(app.params, names[i], on_param_changed, NULL, NULL);
+        g_hash_table_replace(app.settings, g_strdup(names[i]), get_param(names[i]));
     }
     apply_settings(NULL);
 
@@ -309,6 +322,7 @@ int main(void) {
 
     disconnect();
     ax_parameter_free(app.params);
+    g_hash_table_unref(app.settings);
     g_main_loop_unref(loop);
     syslog(LOG_INFO, "Stopped");
     return EXIT_SUCCESS;

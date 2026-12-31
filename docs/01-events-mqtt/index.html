@@ -243,7 +243,9 @@ axis/ACCC8E012345/event/tns:axis/CameraApplicationPlatform/iot_events/Reading {&
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set iot_events HotTemperature 40</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.iot_events.HotTemperature=40</code></pre></div>
-</div></div><p>Within ten seconds, the broker gets <code>&quot;active&quot;:&quot;1&quot;</code> on the <code>Hot</code> topic. Set <code>HotTemperature</code> back to <code>70</code>, and <code>&quot;active&quot;:&quot;0&quot;</code> follows. The app&#39;s log:</p>
+</div></div><div class="callout note"><strong>Note</strong><p>Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new <code>Settings:</code> line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.</p>
+</div>
+<p>Within ten seconds, the broker gets <code>&quot;active&quot;:&quot;1&quot;</code> on the <code>Hot</code> topic. Set <code>HotTemperature</code> back to <code>70</code>, and <code>&quot;active&quot;:&quot;0&quot;</code> follows. The app&#39;s log:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_events[3468989]: Settings: IntervalSeconds=10 HotTemperature=40
 iot_events[3468989]: Reading: temperature 53.0 °C, CPU load 2.11, memory 86 %
 iot_events[3468989]: Hot is now ON

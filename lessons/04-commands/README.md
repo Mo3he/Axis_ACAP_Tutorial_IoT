@@ -77,6 +77,9 @@ As in lesson 2, the first settings can take a minute or two to arrive after an i
 
 ## What you should see
 
+> [!NOTE]
+> The commands above change settings right after the start. In the first second or two the camera can save the new value without telling the app. If the app doesn't connect, or the broker refuses the login, restart the app: it reads all settings when it starts.
+
 In Home Assistant, open the **Axis camera** device. It has a new **Controls** card:
 
 ![The Axis camera device in Home Assistant, with Controls: an Alarm switch, an Interval box of 10 seconds and a Trigger button with Press, next to the Sensors](images/controls.webp "The camera's controls in Home Assistant")
@@ -198,11 +201,12 @@ For the interval, the app changes its own setting:
 
 ```c
 if (ax_parameter_set(app.params, "IntervalSeconds", text, TRUE, &error)) {
+    g_hash_table_replace(app.settings, g_strdup("IntervalSeconds"), g_strdup(text));
     apply_settings(NULL);
 }
 ```
 
-The camera saves it, so it's kept after a restart, and shows it in the app's settings. An app isn't told about changes it makes itself, so it calls `apply_settings()` directly, which also publishes the new state.
+The camera saves it, so it's kept after a restart, and shows it in the app's settings. An app isn't told about changes it makes itself, so it keeps the new value itself, as the settings callback does for other changes, and calls `apply_settings()` directly, which also publishes the new state.
 
 ## Try it yourself
 

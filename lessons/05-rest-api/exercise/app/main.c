@@ -28,7 +28,8 @@
 typedef struct {
     AXParameter* params;
     GList* streams;  // the open api/events connections
-    int interval;
+    int new_interval;  // the setting: its newest value
+    int interval;      // the one in use
     guint timer;
     gint apply_pending;
 } App;
@@ -128,7 +129,8 @@ static void change_settings(GOutputStream* out, const char* body) {
         return;
     }
     syslog(LOG_INFO, "IntervalSeconds set to %s through the API", text);
-    // The app isn't told about its own changes: apply it now (lesson 4).
+    // The app isn't told about its own changes: keep it and apply it now (lesson 4).
+    app.new_interval = atoi(text);
     apply_settings(NULL);
     send_settings(out);
 }
@@ -264,11 +266,7 @@ static gboolean on_timer(gpointer user_data) {
 static gboolean apply_settings(gpointer user_data) {
     (void)user_data;
     g_atomic_int_set(&app.apply_pending, 0);
-    g_autofree gchar* value = NULL;
-    int interval            = 2;
-    if (ax_parameter_get(app.params, "IntervalSeconds", &value, NULL)) {
-        interval = CLAMP(atoi(value), 1, 3600);
-    }
+    int interval = CLAMP(app.new_interval, 1, 3600);
     if (interval == app.interval) {
         return G_SOURCE_REMOVE;
     }
@@ -281,13 +279,13 @@ static gboolean apply_settings(gpointer user_data) {
     return G_SOURCE_REMOVE;
 }
 
-// Runs inside axparameter, which must not be called from here: only schedule
-// the work, for a moment later, once the camera has reported every changed
+// Runs inside axparameter, which must not be called from here: only keep
+// the value and schedule the work, for a moment later, once the camera has reported every changed
 // setting (Foundations 2).
 static void on_param_changed(const gchar* name, const gchar* value, gpointer user_data) {
-    (void)name;
-    (void)value;
+    (void)name;  // there is only one setting
     (void)user_data;
+    app.new_interval = atoi(value ? value : "");
     if (g_atomic_int_compare_and_exchange(&app.apply_pending, 0, 1)) {
         g_timeout_add(300, apply_settings, NULL);
     }
@@ -307,6 +305,14 @@ int main(void) {
         return EXIT_FAILURE;
     }
     ax_parameter_register_callback(app.params, "IntervalSeconds", on_param_changed, NULL, NULL);
+    // Read the setting once, here. From now on the camera sends the changes. Asking
+    // again later can go wrong: if the camera is just sending a change, the app and
+    // the camera wait for each other.
+    g_autofree gchar* first = NULL;
+    app.new_interval        = 2;
+    if (ax_parameter_get(app.params, "IntervalSeconds", &first, NULL)) {
+        app.new_interval = atoi(first);
+    }
     apply_settings(NULL);
 
     // Listen on loopback only: the camera's reverse proxy is the way in.

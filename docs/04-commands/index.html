@@ -168,6 +168,8 @@ curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_control</code></pre></div>
 </div></div><p>As in lesson 2, the first settings can take a minute or two to arrive after an install. The device in Home Assistant stays the same, because its ID is still the camera&#39;s network address. It gets three new entities: <strong>Alarm</strong>, <strong>Trigger</strong> and <strong>Interval</strong>.</p>
 <h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+<div class="callout note"><strong>Note</strong><p>The commands above change settings right after the start. In the first second or two the camera can save the new value without telling the app. If the app doesn&#39;t connect, or the broker refuses the login, restart the app: it reads all settings when it starts.</p>
+</div>
 <p>In Home Assistant, open the <strong>Axis camera</strong> device. It has a new <strong>Controls</strong> card:</p>
 <figure><img src="images/controls.webp?v=a6f6e1d80c" alt="The Axis camera device in Home Assistant, with Controls: an Alarm switch, an Interval box of 10 seconds and a Trigger button with Press, next to the Sensors" loading="lazy"><figcaption>The camera&#39;s controls in Home Assistant</figcaption></figure>
 <p>Turn on <strong>Alarm</strong>, press <strong>Trigger</strong>, set <strong>Interval</strong> to <code>15</code>, and turn <strong>Alarm</strong> off again. The app&#39;s log:</p>
@@ -246,9 +248,10 @@ camera1/alarm OFF</code></pre></div>
 <p>The state is published even when nothing changed, so Home Assistant always ends up showing the camera&#39;s real state.</p>
 <p>For the interval, the app changes its own setting:</p>
 <div class="code"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>if (ax_parameter_set(app.params, &quot;IntervalSeconds&quot;, text, TRUE, &amp;error)) {
+    g_hash_table_replace(app.settings, g_strdup(&quot;IntervalSeconds&quot;), g_strdup(text));
     apply_settings(NULL);
 }</code></pre></div>
-<p>The camera saves it, so it&#39;s kept after a restart, and shows it in the app&#39;s settings. An app isn&#39;t told about changes it makes itself, so it calls <code>apply_settings()</code> directly, which also publishes the new state.</p>
+<p>The camera saves it, so it&#39;s kept after a restart, and shows it in the app&#39;s settings. An app isn&#39;t told about changes it makes itself, so it keeps the new value itself, as the settings callback does for other changes, and calls <code>apply_settings()</code> directly, which also publishes the new state.</p>
 <h2 id="try-it-yourself"><a class="anchor" href="#try-it-yourself" aria-hidden="true">#</a>Try it yourself</h2>
 <ol>
 <li><strong>Check the values.</strong> Send <code>camera1/set/interval</code> a word instead of a number with <code>mosquitto_pub</code>. What happens? Make the app ignore values that aren&#39;t numbers.</li>
