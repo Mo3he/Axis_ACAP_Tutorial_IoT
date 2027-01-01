@@ -141,7 +141,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -F packfil=@build/IoT_2_MQTT_1
   &quot;http://$CAM/axis-cgi/applications/upload.cgi&quot;
 curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_mqtt&quot;</code></pre></div>
-</div></div><p>The first build takes a few minutes longer than usual: it downloads and compiles Paho. Later builds reuse that step.</p>
+</div></div>
+<p>The first build takes a few minutes longer than usual: it downloads and compiles Paho. Later builds reuse that step.</p>
 <p>Then tell the app where the broker is: its address (as in lesson 1, <code>192.168.1.20</code> is an example), and the login. You can also do this in the camera&#39;s web page: <strong>Apps -&gt; (app) -&gt; Settings</strong>.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set iot_mqtt Username camera
 cam.sh set iot_mqtt Password camera-pass
@@ -153,7 +154,8 @@ cam.sh logs iot_mqtt</code></pre></div>
   --data-urlencode root.iot_mqtt.BrokerHost=192.168.1.20
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_mqtt</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="callout note"><strong>Note</strong><p>Right after you install an app, the camera can take a minute or two to pass the first setting changes on to it. If the log still says <code>Set BrokerHost to connect to a broker</code>, wait a little. If nothing happens, restart the app: it reads all its settings when it starts. Later changes arrive within seconds.</p>
 </div>
 <p>The app&#39;s log:</p>
@@ -170,7 +172,8 @@ camera1/readings {&quot;temperature&quot;:52.0,&quot;cpu_load&quot;:0.61,&quot;m
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh params iot_mqtt</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/param.cgi?action=list&amp;group=root.iot_mqtt&quot;</code></pre></div>
-</div></div><div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>root.Iot_mqtt.BrokerHost=192.168.1.20
+</div></div>
+<div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>root.Iot_mqtt.BrokerHost=192.168.1.20
 root.Iot_mqtt.BrokerPort=1883
 root.Iot_mqtt.IntervalSeconds=10
 root.Iot_mqtt.Password=******
@@ -271,32 +274,40 @@ opts.will      = &amp;will;</code></pre></div>
 <p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/02-mqtt-client/exercise
 ./build.sh</code></pre></div>
-<!-- exercise-steps --><ol>
+<!-- exercise-steps -->
+<ol>
 <li><p><code>app/Makefile</code>: Link Paho: add its static library, $(PAHO)/lib/libpaho-mqtt3c.a, and -lpthread, which it needs, before the pkg-config libraries.</p>
-<details><summary>Hint</summary><p>The Dockerfile built Paho into /opt/paho, which the Makefile calls $(PAHO). A static library is linked by naming its .a file, like a source file.</p>
+<details><summary>Hint</summary>
+<p>The Dockerfile built Paho into /opt/paho, which the Makefile calls $(PAHO). A static library is linked by naming its .a file, like a source file.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Create the client with MQTTClient_create(): into app.client, for app.server, with client_id, and without persistence. Keep its result in rc.</p>
-<details><summary>Hint</summary><p>Without persistence means MQTTCLIENT_PERSISTENCE_NONE, and NULL for the persistence context: messages in flight are kept in memory only.</p>
+<details><summary>Hint</summary>
+<p>Without persistence means MQTTCLIENT_PERSISTENCE_NONE, and NULL for the persistence context: messages in flight are kept in memory only.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Fill in the last will: if the camera disappears without saying goodbye, the broker publishes &quot;offline&quot; on the status topic, retained, with QoS 1.</p>
-<details><summary>Hint</summary><p>MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, <code>&lt;TopicPrefix&gt;/status</code>.</p>
+<details><summary>Hint</summary>
+<p>MQTTClient_willOptions has topicName, message, retained and qos. status already holds the topic, <code>&lt;TopicPrefix&gt;/status</code>.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Give the connection options the last will.</p>
-<details><summary>Hint</summary><p>opts.will takes a pointer to the will options; they must live until MQTTClient_connect() returns, which they do here.</p>
+<details><summary>Hint</summary>
+<p>opts.will takes a pointer to the will options; they must live until MQTTClient_connect() returns, which they do here.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Publish payload on topic with MQTTClient_publish(): its length, QoS 1, retained as asked, and &amp;token. Keep its result in rc.</p>
-<details><summary>Hint</summary><p>Paho wants the payload length as an int: (int)strlen(payload). With QoS 1 the broker confirms it got the message.</p>
+<details><summary>Hint</summary>
+<p>Paho wants the payload length as an int: (int)strlen(payload). With QoS 1 the broker confirms it got the message.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Paho calls this on its own thread: hand the work to the main loop with g_idle_add(), so on_lost runs there with context.</p>
-<details><summary>Hint</summary><p>context is the client&#39;s generation, given to MQTTClient_setCallbacks(). on_lost uses it to ignore a report from a client that has been replaced.</p>
+<details><summary>Hint</summary>
+<p>context is the client&#39;s generation, given to MQTTClient_setCallbacks(). on_lost uses it to ignore a report from a client that has been replaced.</p>
 </details></li>
 </ol>
-<!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined&nbsp;reference</code> errors for Paho&#39;s functions, such as <code>MQTTClient_disconnect</code>. After that it builds, with warnings such as <code>unused&nbsp;variable&nbsp;&#39;will&#39;</code> that point at the other TODOs. Set <code>BrokerHost</code>, and until TODO 2 the app logs <code>Could not create the MQTT client for tcp://...: Failure</code>. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/02-mqtt-client/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps -->
+<p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined&nbsp;reference</code> errors for Paho&#39;s functions, such as <code>MQTTClient_disconnect</code>. After that it builds, with warnings such as <code>unused&nbsp;variable&nbsp;&#39;will&#39;</code> that point at the other TODOs. Set <code>BrokerHost</code>, and until TODO 2 the app logs <code>Could not create the MQTT client for tcp://...: Failure</code>. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/02-mqtt-client/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
@@ -315,14 +326,22 @@ opts.will      = &amp;will;</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>Could not connect ... not authorized (check Username and Password)</code></summary><p>The broker refused the login. Check <code>Username</code> and <code>Password</code> against the user you made with <code>mosquitto_passwd</code> in lesson 1.</p>
-</details><details>
-<summary><code>Could not connect ... the connection failed</code></summary><p>Nothing answered, or the broker closed the connection. Check <code>BrokerHost</code> and <code>BrokerPort</code>, that the broker runs, and that the camera reaches your computer (lesson 1&#39;s troubleshooting).</p>
-</details><details>
-<summary>The build fails while compiling Paho</summary><p>The download may have failed: check your internet connection and try again. If you changed <code>PAHO_VERSION</code>, check that the version exists on Paho&#39;s <a href="https://github.com/eclipse-paho/paho.mqtt.c/releases" target="_blank" rel="noopener">releases page</a>.</p>
-</details><details>
-<summary>Messages stop, and come back after a while</summary><p>Another client may be using the same client ID, and the broker keeps disconnecting one of them. <code>docker&nbsp;logs&nbsp;mosquitto</code> shows it as <code>already connected, closing old connection</code>.</p>
-</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<summary><code>Could not connect ... not authorized (check Username and Password)</code></summary>
+<p>The broker refused the login. Check <code>Username</code> and <code>Password</code> against the user you made with <code>mosquitto_passwd</code> in lesson 1.</p>
+</details>
+<details>
+<summary><code>Could not connect ... the connection failed</code></summary>
+<p>Nothing answered, or the broker closed the connection. Check <code>BrokerHost</code> and <code>BrokerPort</code>, that the broker runs, and that the camera reaches your computer (lesson 1&#39;s troubleshooting).</p>
+</details>
+<details>
+<summary>The build fails while compiling Paho</summary>
+<p>The download may have failed: check your internet connection and try again. If you changed <code>PAHO_VERSION</code>, check that the version exists on Paho&#39;s <a href="https://github.com/eclipse-paho/paho.mqtt.c/releases" target="_blank" rel="noopener">releases page</a>.</p>
+</details>
+<details>
+<summary>Messages stop, and come back after a while</summary>
+<p>Another client may be using the same client ID, and the broker keeps disconnecting one of them. <code>docker&nbsp;logs&nbsp;mosquitto</code> shows it as <code>already connected, closing old connection</code>.</p>
+</details>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>The readings reach the broker, but nothing shows them yet. In <a href="../03-home-assistant/">lesson 3</a> they appear in <strong>Home Assistant</strong>, on their own, without any configuration there.</p>
 
       <nav class="pager" aria-label="Lesson navigation">

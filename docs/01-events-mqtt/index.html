@@ -170,7 +170,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_events&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_events</code></pre></div>
-</div></div><p>The app logs this:</p>
+</div></div>
+<p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_events[3468989]: Settings: IntervalSeconds=10 HotTemperature=70
 iot_events[3468989]: Reading: temperature 52.0 °C, CPU load 2.42, memory 87 %
 iot_events[3468989]: Reading: temperature 53.0 °C, CPU load 2.64, memory 87 %</code></pre></div>
@@ -194,7 +195,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: applicat
   &quot;http://$CAM/axis-cgi/mqtt/client.cgi&quot; \
   -d &#39;{&quot;apiVersion&quot;:&quot;1.0&quot;,&quot;method&quot;:&quot;getClientStatus&quot;}&#39;</code></pre></div>
 <p><code>configureClient</code> saves the settings, <code>activateClient</code> connects, and <code>getClientStatus</code> should say <code>&quot;connectionStatus&quot;: &quot;connected&quot;</code>. The MQTT client API takes JSON instead of URL parameters. <code>configureClient</code> refuses a request without <code>clientId</code> or <code>cleanSession</code>; the other fields shown are the ones this lesson sets.</p>
-</div></div><h2 id="publish-the-apps-events"><a class="anchor" href="#publish-the-apps-events" aria-hidden="true">#</a>Publish the app&#39;s events</h2>
+</div></div>
+<h2 id="publish-the-apps-events"><a class="anchor" href="#publish-the-apps-events" aria-hidden="true">#</a>Publish the app&#39;s events</h2>
 <p>The client is connected, but publishes nothing until you choose which events to send. Each choice is a <strong>condition</strong>.</p>
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="web-interface" aria-selected="true">Web interface</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="web-interface"><ol>
 <li>Still under <strong>System -&gt; MQTT</strong>, open the <strong>MQTT publication</strong> tab, and click <strong>Add condition</strong>.</li>
@@ -210,7 +212,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; -H &#39;Content-Type: applicat
      &quot;qos&quot;:0,&quot;retain&quot;:&quot;property&quot;}]}}&#39;</code></pre></div>
 <div class="callout warning"><strong>Warning</strong><p><code>configureEventPublication</code> <strong>replaces</strong> the camera&#39;s whole list of conditions. If the camera already publishes other events, see them first with <code>-d &#39;{&quot;apiVersion&quot;:&quot;1.0&quot;,&quot;method&quot;:&quot;getEventPublicationConfig&quot;}&#39;</code>, and include them in the list.</p>
 </div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>In the second terminal, a message every ten seconds:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>axis/ACCC8E012345/event/tns:axis/CameraApplicationPlatform/iot_events/Hot {&quot;topic&quot;:&quot;axis:CameraApplicationPlatform/iot_events/Hot&quot;,&quot;timestamp&quot;:1796231037127,&quot;message&quot;:{&quot;source&quot;:{},&quot;key&quot;:{},&quot;data&quot;:{&quot;active&quot;:&quot;0&quot;}}}
 axis/ACCC8E012345/event/tns:axis/CameraApplicationPlatform/iot_events/Reading {&quot;topic&quot;:&quot;axis:CameraApplicationPlatform/iot_events/Reading&quot;,&quot;timestamp&quot;:1796231107135,&quot;message&quot;:{&quot;source&quot;:{},&quot;key&quot;:{},&quot;data&quot;:{&quot;Temperature&quot;:&quot;53.000000&quot;,&quot;CpuLoad&quot;:&quot;1.400000&quot;,&quot;Memory&quot;:&quot;86&quot;}}}
@@ -243,7 +246,8 @@ axis/ACCC8E012345/event/tns:axis/CameraApplicationPlatform/iot_events/Reading {&
 <div class="tabs" data-group="install"><div class="tab-list" role="tablist"><button type="button" role="tab" data-tab="cam-sh" aria-selected="true">cam.sh</button><button type="button" role="tab" data-tab="curl" aria-selected="false">curl</button></div><div class="tab-panel" role="tabpanel" data-tab="cam-sh"><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cam.sh set iot_events HotTemperature 40</code></pre></div>
 </div><div class="tab-panel" role="tabpanel" data-tab="curl" hidden><div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-cgi/param.cgi?action=update&quot; \
   --data-urlencode root.iot_events.HotTemperature=40</code></pre></div>
-</div></div><div class="callout note"><strong>Note</strong><p>Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new <code>Settings:</code> line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.</p>
+</div></div>
+<div class="callout note"><strong>Note</strong><p>Wait a few seconds after the app starts before you change a setting. In the first second or two the camera can save the new value without telling the app. A new <code>Settings:</code> line in the log shows that the app has it. If none comes, restart the app: it reads all settings when it starts.</p>
 </div>
 <p>Within ten seconds, the broker gets <code>&quot;active&quot;:&quot;1&quot;</code> on the <code>Hot</code> topic. Set <code>HotTemperature</code> back to <code>70</code>, and <code>&quot;active&quot;:&quot;0&quot;</code> follows. The app&#39;s log:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_events[3468989]: Settings: IntervalSeconds=10 HotTemperature=40
@@ -300,14 +304,22 @@ if (hot != app-&gt;hot) {
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary>The camera's MQTT status never says <b>Connected</b></summary><p>The camera can&#39;t reach the broker. Check the address: it must be your computer&#39;s address on the network, not <code>localhost</code>. Check that the broker runs (<code>docker&nbsp;ps</code> shows <code>mosquitto</code>). If your computer has a firewall, allow incoming connections on port 1883; on Windows and macOS you may get a question about it the first time.</p>
-</details><details>
-<summary>The broker log says <code>not authorised</code></summary><p>The user name or password is wrong. See the broker&#39;s log with <code>docker&nbsp;logs&nbsp;mosquitto</code>.</p>
-</details><details>
-<summary>Connected, but no messages arrive</summary><p>Check the conditions in the <strong>MQTT publication</strong> tab, and that the app runs (<code>cam.sh&nbsp;logs&nbsp;iot_events</code>). <code>mosquitto_sub</code> only shows messages sent after it starts, except retained ones, so wait for the next reading.</p>
-</details><details>
-<summary>The broker exits with <code>Unable to open pwfile</code></summary><p>The broker can&#39;t read the password file. Run the <code>mosquitto_passwd</code> command again, with the <code>chown</code> part. On Linux with SELinux, such as Fedora, also add <code>:Z</code> to the end of each <code>-v</code> option, such as <code>-v &quot;$PWD:/mosquitto/config:Z&quot;</code>, so the container may use the folder.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary>The camera's MQTT status never says <b>Connected</b></summary>
+<p>The camera can&#39;t reach the broker. Check the address: it must be your computer&#39;s address on the network, not <code>localhost</code>. Check that the broker runs (<code>docker&nbsp;ps</code> shows <code>mosquitto</code>). If your computer has a firewall, allow incoming connections on port 1883; on Windows and macOS you may get a question about it the first time.</p>
+</details>
+<details>
+<summary>The broker log says <code>not authorised</code></summary>
+<p>The user name or password is wrong. See the broker&#39;s log with <code>docker&nbsp;logs&nbsp;mosquitto</code>.</p>
+</details>
+<details>
+<summary>Connected, but no messages arrive</summary>
+<p>Check the conditions in the <strong>MQTT publication</strong> tab, and that the app runs (<code>cam.sh&nbsp;logs&nbsp;iot_events</code>). <code>mosquitto_sub</code> only shows messages sent after it starts, except retained ones, so wait for the next reading.</p>
+</details>
+<details>
+<summary>The broker exits with <code>Unable to open pwfile</code></summary>
+<p>The broker can&#39;t read the password file. Run the <code>mosquitto_passwd</code> command again, with the <code>chown</code> part. On Linux with SELinux, such as Fedora, also add <code>:Z</code> to the end of each <code>-v</code> option, such as <code>-v &quot;$PWD:/mosquitto/config:Z&quot;</code>, so the container may use the folder.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/axevent" target="_blank" rel="noopener"><code>axevent</code></a>: sending events.</li>

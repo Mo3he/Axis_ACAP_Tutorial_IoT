@@ -136,7 +136,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; --get &quot;http://$CAM/axis-c
   --data-urlencode root.iot_ha.BrokerHost=192.168.1.20
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_ha</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <div class="callout note"><strong>Note</strong><p>The commands above change settings right after the start. In the first second or two the camera can save the new value without telling the app. If the app doesn&#39;t connect, or the broker refuses the login, restart the app: it reads all settings when it starts.</p>
 </div>
 <p>As in lesson 2, the first settings can take a minute or two to arrive after an install. The app&#39;s log:</p>
@@ -263,14 +264,22 @@ json_decref(readings);</code></pre></div>
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary>No device appears in Home Assistant</summary><p>Check that the MQTT integration in Home Assistant is connected to the same broker as the app, and that the app&#39;s log says <code>Published&nbsp;discovery</code>. Subscribe to <code>homeassistant/#</code> with <code>mosquitto_sub</code> to see whether the message reached the broker.</p>
-</details><details>
-<summary>Home Assistant can't connect to the broker</summary><p>Check the address, port, user name and password in the MQTT integration. If your computer&#39;s address doesn&#39;t work from inside the Home Assistant container, try <code>host.docker.internal</code> (Docker Desktop) or <code>host.containers.internal</code> (Podman) as the broker: both mean &quot;the computer this container runs on&quot;.</p>
-</details><details>
-<summary>The sensors show <b>Unavailable</b></summary><p><code>camera1/status</code> isn&#39;t <code>online</code>: the app isn&#39;t connected. Check its log.</p>
-</details><details>
-<summary>The sensors show <b>Unknown</b></summary><p>No readings have arrived yet: wait for the next one. If it stays, check that the app&#39;s log shows <code>Published camera1/readings</code>, and that Home Assistant&#39;s MQTT integration uses the same broker as the app.</p>
-</details><h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
+<summary>No device appears in Home Assistant</summary>
+<p>Check that the MQTT integration in Home Assistant is connected to the same broker as the app, and that the app&#39;s log says <code>Published&nbsp;discovery</code>. Subscribe to <code>homeassistant/#</code> with <code>mosquitto_sub</code> to see whether the message reached the broker.</p>
+</details>
+<details>
+<summary>Home Assistant can't connect to the broker</summary>
+<p>Check the address, port, user name and password in the MQTT integration. If your computer&#39;s address doesn&#39;t work from inside the Home Assistant container, try <code>host.docker.internal</code> (Docker Desktop) or <code>host.containers.internal</code> (Podman) as the broker: both mean &quot;the computer this container runs on&quot;.</p>
+</details>
+<details>
+<summary>The sensors show <b>Unavailable</b></summary>
+<p><code>camera1/status</code> isn&#39;t <code>online</code>: the app isn&#39;t connected. Check its log.</p>
+</details>
+<details>
+<summary>The sensors show <b>Unknown</b></summary>
+<p>No readings have arrived yet: wait for the next one. If it stays, check that the app&#39;s log shows <code>Published camera1/readings</code>, and that Home Assistant&#39;s MQTT integration uses the same broker as the app.</p>
+</details>
+<h2 id="next"><a class="anchor" href="#next" aria-hidden="true">#</a>Next</h2>
 <p>Home Assistant can see the camera; in <a href="../04-commands/">lesson 4</a> it starts telling the camera what to do.</p>
 
       <nav class="pager" aria-label="Lesson navigation">

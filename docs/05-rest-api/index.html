@@ -149,7 +149,8 @@ curl --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/applications/control.cgi?action=start&amp;package=iot_api&quot;
 curl -s --anyauth -u &quot;$CAM_USER:$CAM_PASS&quot; \
   &quot;http://$CAM/axis-cgi/admin/systemlog.cgi&quot; | grep -i iot_api</code></pre></div>
-</div></div><h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
+</div></div>
+<h2 id="what-you-should-see"><a class="anchor" href="#what-you-should-see" aria-hidden="true">#</a>What you should see</h2>
 <p>The app logs this:</p>
 <div class="code"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>iot_api[3485873]: Settings: IntervalSeconds=2
 iot_api[3485873]: REST API listening on 127.0.0.1:2305</code></pre></div>
@@ -255,32 +256,40 @@ events.onerror = () =&gt; {
 <p>Would you rather write the code than read it? The <code>exercise</code> folder is this lesson&#39;s app with the important pieces taken out, and a <code>TODO</code> comment where each one was. Fill them in, with <em>How the code works</em> above as your guide, then build and install it as before:</p>
 <div class="code"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code">Copy</button><pre><code>cd ~/acap/Axis_ACAP_Tutorial_IoT/lessons/05-rest-api/exercise
 ./build.sh</code></pre></div>
-<!-- exercise-steps --><ol>
+<!-- exercise-steps -->
+<ol>
 <li><p><code>app/Makefile</code>: Add jansson, the JSON library, to the libraries the app uses.</p>
-<details><summary>Hint</summary><p>The SDK has jansson, so pkg-config finds it by that name: nothing to build.</p>
+<details><summary>Hint</summary>
+<p>The SDK has jansson, so pkg-config finds it by that name: nothing to build.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Build the readings object with json_pack(): temperature and cpu_load as real numbers, memory as an int and uptime as a json_int_t.</p>
-<details><summary>Hint</summary><p>In a json_pack() format, {...} is an object, s a key, f a real number, i an int and I a json_int_t. Each s is followed by its value.</p>
+<details><summary>Hint</summary>
+<p>In a json_pack() format, {...} is an object, s a key, f a real number, i an int and I a json_int_t. Each s is followed by its value.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Refuse anything but a whole number from 1 to 3600 with 400 Bad Request: check json_is_integer() and json_integer_value().</p>
-<details><summary>Hint</summary><p>json_object_get() returns NULL when the key is missing or the body isn&#39;t JSON, and json_is_integer(NULL) is false: one check covers all of these.</p>
+<details><summary>Hint</summary>
+<p>json_object_get() returns NULL when the key is missing or the body isn&#39;t JSON, and json_is_integer(NULL) is false: one check covers all of these.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Answer GET .../events with open_stream(), and return TRUE without closing the connection: the stream stays open.</p>
-<details><summary>Hint</summary><p>Every other route ends with g_io_stream_close(). This one must not reach it: open_stream() keeps the connection in app.streams.</p>
+<details><summary>Hint</summary>
+<p>Every other route ends with g_io_stream_close(). This one must not reach it: open_stream() keeps the connection in app.streams.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Answer PUT .../settings with change_settings(), passing the request body.</p>
-<details><summary>Hint</summary><p>It goes before the route that answers 405 for other methods on /settings: the first route that matches answers.</p>
+<details><summary>Hint</summary>
+<p>It goes before the route that answers 405 for other methods on /settings: the first route that matches answers.</p>
 </details>
 </li>
 <li><p><code>app/main.c</code>: Make one Server-Sent Event of the readings: &quot;data: &quot;, the JSON, and an empty line.</p>
-<details><summary>Hint</summary><p>An event ends with an empty line, so the text ends with two newlines. open_stream() sends the first event the same way.</p>
+<details><summary>Hint</summary>
+<p>An event ends with an empty line, so the text ends with two newlines. open_stream() sends the first event the same way.</p>
 </details></li>
 </ol>
-<!-- /exercise-steps --><p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined reference to &#39;json_pack&#39;</code>, from jansson. After that the app builds and starts, but <code>api/readings</code> answers <code>{}</code> until TODO 2, and <code>api/events</code> and <code>PUT&nbsp;api/settings</code> answer <code>405&nbsp;Method&nbsp;Not&nbsp;Allowed</code> until TODOs 4 and 5. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/05-rest-api/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
+<!-- /exercise-steps -->
+<p>TODO 1 is in the Makefile: until it&#39;s done, the build ends with <code>undefined reference to &#39;json_pack&#39;</code>, from jansson. After that the app builds and starts, but <code>api/readings</code> answers <code>{}</code> until TODO 2, and <code>api/events</code> and <code>PUT&nbsp;api/settings</code> answer <code>405&nbsp;Method&nbsp;Not&nbsp;Allowed</code> until TODOs 4 and 5. Stuck? Open a step&#39;s hint above, or run <code>./check.sh</code> in the <code>exercise</code> folder: it shows only the lines where your files differ from the lesson&#39;s. The finished code is in <a href="https://github.com/Mo3he/Axis_ACAP_Tutorial_IoT/tree/main/lessons/05-rest-api/app/" target="_blank" rel="noopener"><code>app/</code></a>.</p>
 <h2 id="build-it-with-ai"><a class="anchor" href="#build-it-with-ai" aria-hidden="true">#</a>Build it with AI</h2>
 <p>An AI assistant can explain this app, change it, and help when something breaks. <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/06-ai/">Foundations lesson 6</a> sets up VS Code with GitHub Copilot for these repositories and shows how to review what it does; the prompts work in other AI assistants too. Try the <em>Change it</em> exercise below yourself first, then with the assistant, and compare.</p>
 <p><strong>Understand it.</strong> In <strong>Ask</strong> mode:</p>
@@ -299,12 +308,18 @@ events.onerror = () =&gt; {
 </div>
 <h2 id="if-something-goes-wrong"><a class="anchor" href="#if-something-goes-wrong" aria-hidden="true">#</a>If something goes wrong</h2>
 <details>
-<summary><code>curl</code> prints the events in bursts, not one at a time</summary><p>Add <code>-N</code>: without it, <code>curl</code> collects output before printing it.</p>
-</details><details>
-<summary><code>404 Not Found</code> from the camera, not from the app</summary><p>The path must start with <code>/local/iot_api/api/</code>, and the app must run. Check <code>cam.sh&nbsp;logs&nbsp;iot_api</code> for <code>REST&nbsp;API&nbsp;listening</code>.</p>
-</details><details>
-<summary><code>Could not listen on 127.0.0.1:2305</code></summary><p>Another app uses port 2305. Change <code>PORT</code> in <code>main.c</code> and <code>target</code> in the manifest to another free port, such as 2306, and build again.</p>
-</details><h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
+<summary><code>curl</code> prints the events in bursts, not one at a time</summary>
+<p>Add <code>-N</code>: without it, <code>curl</code> collects output before printing it.</p>
+</details>
+<details>
+<summary><code>404 Not Found</code> from the camera, not from the app</summary>
+<p>The path must start with <code>/local/iot_api/api/</code>, and the app must run. Check <code>cam.sh&nbsp;logs&nbsp;iot_api</code> for <code>REST&nbsp;API&nbsp;listening</code>.</p>
+</details>
+<details>
+<summary><code>Could not listen on 127.0.0.1:2305</code></summary>
+<p>Another app uses port 2305. Change <code>PORT</code> in <code>main.c</code> and <code>target</code> in the manifest to another free port, such as 2306, and build again.</p>
+</details>
+<h2 id="axiss-examples"><a class="anchor" href="#axiss-examples" aria-hidden="true">#</a>Axis&#39;s examples</h2>
 <p>Axis&#39;s own example code for the same thing, to compare with:</p>
 <ul>
 <li><a href="https://github.com/AxisCommunications/acap-native-sdk-examples/tree/main/web-server" target="_blank" rel="noopener"><code>web-server</code></a>: a web server behind the camera&#39;s reverse proxy.</li>
